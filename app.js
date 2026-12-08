@@ -920,6 +920,7 @@ document.querySelectorAll(".nav-link").forEach(button => button.addEventListener
   else showView("home");
 }));
 document.querySelectorAll("[data-view='library'].subtle-link").forEach(button => button.addEventListener("click", () => openLibrary()));
+document.getElementById("back-to-wheel-button").addEventListener("click", () => showView("home"));
 homeCategories.addEventListener("click", event => {
   const button = event.target.closest("[data-category]");
   if (button) openLibrary(button.dataset.category);
