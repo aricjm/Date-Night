@@ -58,7 +58,7 @@
               </div>
               <div class="wheel-wrap">
                 <span class="wheel-pointer" aria-hidden="true"></span>
-                <canvas id="wheel" width="520" height="520" role="img" aria-label="Wheel with date categories: at home, out, kitchen, heat, play, adventure, unwind, and escape."></canvas>
+                <canvas id="wheel" width="520" height="520" role="img" aria-label="Wheel with date categories: at home, out, kitchen, heat, play, adventure, unwind, escape, and sex."></canvas>
                 <div class="wheel-center" aria-hidden="true"><span>let's</span><b>date!</b><i>✦</i></div>
               </div>
               <button id="spin-button" class="spin-button"><span aria-hidden="true">✦</span> SPIN FOR A DATE <span aria-hidden="true">✦</span></button>
@@ -151,6 +151,48 @@
       <button class="dialog-close" id="dialog-close" type="button" aria-label="Close date details">×</button>
       <div class="dialog-content" id="dialog-content"></div>
     </dialog>
+    <dialog class="naughty-dialog" id="naughty-dialog" aria-labelledby="naughty-title">
+      <button class="dialog-close" id="naughty-close" type="button" aria-label="Close naughty wheel">×</button>
+      <div class="naughty-content">
+        <span class="mini-label">FOR CONSENTING ADULTS 18+</span>
+        <h2 id="naughty-title">The Naughty Wheel</h2>
+        <p class="naughty-intro">Spin for a playful idea to explore together. Check in, agree on boundaries, and skip or re-spin anything without pressure.</p>
+        <div class="naughty-wheel-wrap">
+          <span class="wheel-pointer" aria-hidden="true"></span>
+          <canvas id="naughty-wheel" width="440" height="440" role="img" aria-label="Naughty wheel with eight intimate activity categories."></canvas>
+          <div class="wheel-center naughty-wheel-center" aria-hidden="true"><span>spin</span><b>again</b></div>
+        </div>
+        <button type="button" class="spin-button naughty-spin-button" id="naughty-spin-button">SPIN FOR A NAUGHTY IDEA</button>
+        <p id="naughty-result" class="naughty-result" aria-live="polite">Every prompt is optional. Only an enthusiastic yes counts.</p>
+      </div>
+    </dialog>
+    <dialog class="movie-dialog" id="movie-dialog" aria-labelledby="movie-title">
+      <button class="dialog-close" id="movie-close" type="button" aria-label="Close movie night picker">×</button>
+      <div class="movie-content">
+        <span class="mini-label">THREE SPINS, ONE MOVIE NIGHT</span>
+        <h2 id="movie-title">Movie Night</h2>
+        <p class="movie-intro">Choose a genre, a service you have, and who picks the movie.</p>
+        <div class="movie-wheels">
+          <section class="movie-wheel-card" aria-labelledby="movie-genre-heading">
+            <h3 id="movie-genre-heading">1. Movie type</h3>
+            <div class="movie-wheel-wrap"><span class="wheel-pointer" aria-hidden="true"></span><canvas id="movie-genre-wheel" width="320" height="320" aria-label="Movie genre wheel"></canvas><div class="wheel-center movie-wheel-center" aria-hidden="true"><span>movie</span><b>type</b></div></div>
+            <p class="movie-wheel-result" id="movie-genre-result" aria-live="polite">Spin to pick a genre</p>
+          </section>
+          <section class="movie-wheel-card" aria-labelledby="movie-service-heading">
+            <h3 id="movie-service-heading">2. Streaming service</h3>
+            <div class="movie-wheel-wrap"><span class="wheel-pointer" aria-hidden="true"></span><canvas id="movie-service-wheel" width="320" height="320" aria-label="Streaming service wheel"></canvas><div class="wheel-center movie-wheel-center" aria-hidden="true"><span>where</span><b>to watch</b></div></div>
+            <p class="movie-wheel-result" id="movie-service-result" aria-live="polite">Choose services in Settings</p>
+          </section>
+          <section class="movie-wheel-card" aria-labelledby="movie-picker-heading">
+            <h3 id="movie-picker-heading">3. Who picks?</h3>
+            <div class="movie-wheel-wrap"><span class="wheel-pointer" aria-hidden="true"></span><canvas id="movie-picker-wheel" width="320" height="320" aria-label="Fair 50/50 wheel: He picks or She picks"></canvas><div class="wheel-center movie-wheel-center" aria-hidden="true"><span>who</span><b>picks?</b></div></div>
+            <p class="movie-wheel-result" id="movie-picker-result" aria-live="polite">An even 50/50 chance</p>
+          </section>
+        </div>
+        <button type="button" class="spin-button movie-spin-button" id="movie-spin-button">SPIN ALL THREE</button>
+        <p class="movie-settings-hint">Update your streaming services in Settings before spinning.</p>
+      </div>
+    </dialog>
     <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
       <button class="dialog-close" id="settings-close" type="button" aria-label="Close settings">×</button>
       <div class="settings-content">
@@ -207,6 +249,16 @@
               <span><b>🙌 No-supplies dates only</b><small>Spin only zero-prep dates that need nothing extra</small></span>
             </label>
           </div>
+        </section>
+
+        <section class="settings-section" aria-labelledby="streaming-heading">
+          <div class="settings-section-heading">
+            <div>
+              <h3 id="streaming-heading">Streaming services</h3>
+              <p>Select the services you have. Movie Night only spins from checked services.</p>
+            </div>
+          </div>
+          <div class="streaming-services" id="streaming-services" aria-label="Streaming services you have"></div>
         </section>
 
         <section class="settings-section" aria-labelledby="timer-heading">

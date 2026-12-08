@@ -6,13 +6,797 @@ const categories = [
   { id: "play", name: "Play", shortName: "Play", emoji: "♠️", color: "#2a2236", wheelColor: "#4a3268", text: "#f6eef8", description: "Games with a little bite", wheelLines: ["PLAY", "DIRTY"] },
   { id: "adventure", name: "Adventure", shortName: "Adventure", emoji: "🗺️", color: "#1e2a24", wheelColor: "#2f5644", text: "#eef6f0", description: "Somewhere you haven't been", wheelLines: ["GO", "SOMEWHERE"] },
   { id: "unwind", name: "Unwind", shortName: "Unwind", emoji: "🛁", color: "#2c2230", wheelColor: "#5c3a58", text: "#f8eef4", description: "Warm, quiet, skin-close", wheelLines: ["SLOW", "DOWN"] },
-  { id: "escape", name: "Escape", shortName: "Escape", emoji: "✈️", color: "#262230", wheelColor: "#3d3a62", text: "#f3f0f8", description: "A bigger night, or a night away", wheelLines: ["GET", "AWAY"] }
+  { id: "escape", name: "Escape", shortName: "Escape", emoji: "✈️", color: "#262230", wheelColor: "#3d3a62", text: "#f3f0f8", description: "A bigger night, or a night away", wheelLines: ["GET", "AWAY"] },
+  { id: "sex", name: "Sex", shortName: "Sex", emoji: "😈", color: "#351822", wheelColor: "#a12d55", text: "#fff0f4", description: "A naughty second spin for two", wheelLines: ["NAUGHTY", "WHEEL"] },
+  { id: "movie", name: "Movie Night", shortName: "Movie", emoji: "🎬", color: "#25253c", wheelColor: "#5a4c85", text: "#f5f0ff", description: "Pick a movie, service, and chooser", wheelLines: ["MOVIE", "NIGHT"] }
 ];
+
+const naughtyCategories = [
+  { name: "Kissing & Touch", color: "#9b3150", ideas: ["Trade a slow-kiss sequence, taking turns choosing what comes next.", "Give each other a sensual hand or shoulder massage, checking in about pressure.", "Try a slow dance that gradually gets closer, if you both want.", "Explore a make-out session with a pause to share what feels good."] },
+  { name: "Positions", color: "#713452", ideas: ["Try side-by-side spooning, adjusting pillows until both feel comfortable.", "Try a face-to-face seated position and take turns setting the pace.", "Try one partner on top, with the other giving clear feedback about pace and comfort.", "Try a side-lying face-to-face position for a slower, close option."] },
+  { name: "Oral Play", color: "#8b3e66", ideas: ["Take turns giving oral pleasure, using words or gestures to guide each other.", "Focus on one partner's pleasure at a time, then switch if both want.", "Combine kissing and oral touch, checking in before changing what you're doing.", "Agree on boundaries and safer-sex preferences before exploring oral play."] },
+  { name: "Hands & Teasing", color: "#a3445f", ideas: ["Take turns guiding each other's hands to the kinds of touch you enjoy.", "Try a playful stop-and-start teasing game, with an easy pause signal.", "Explore mutual touch while describing what feels good, if talking feels comfortable.", "Use a soft blindfold only after agreeing on boundaries and a clear stop signal."] },
+  { name: "Sensual Extras", color: "#604064", ideas: ["Add a body-safe massage oil or lubricant you already have and enjoy a slow massage.", "Try a warm shower together, taking care around slippery surfaces.", "Choose a toy you already own and agree how you want to use it together.", "Set a playful scene with music, soft lighting, and an outfit you both enjoy."] },
+  { name: "Roleplay & Fantasy", color: "#79405b", ideas: ["Invent a lighthearted adult roleplay scenario and agree on boundaries first.", "Each describe a fantasy you might enjoy; choose only one you both enthusiastically want.", "Take turns planning a playful seduction scene with a clear way to pause.", "Use a fictional character or setting as inspiration, keeping everything consensual."] },
+  { name: "Slow & Intimate", color: "#713d4d", ideas: ["Try a slower pace with pauses to check in and stay connected.", "Spend time on cuddling and full-body touch before deciding what comes next.", "Explore a comfortable position with pillows and focus on closeness over effort.", "Take turns asking for one small change that would feel even better."] },
+  { name: "Surprise Me", color: "#a65762", ideas: ["Each name one thing you both feel curious about, then choose a shared yes.", "Let one partner plan a gentle surprise after agreeing on boundaries.", "Pick a favorite shared activity and add one new, mutually wanted twist.", "Ask, 'Would you like to try…?' and follow only an enthusiastic yes."] }
+];
+
+const movieGenres = ["Comedy", "Action", "Romance", "Thriller", "Horror", "Adventure", "Sci-Fi", "Fantasy", "Mystery", "Animation", "Drama", "Documentary"];
+const streamingServices = ["Netflix", "Prime Video", "Max", "Disney+", "Hulu", "Peacock", "Paramount+", "Apple TV+", "YouTube", "Crunchyroll"];
+let selectedStreamingServices = [...streamingServices];
+const movieWheelColors = ["#564879", "#3f5b78", "#9a4661", "#8b552f", "#496452", "#76505f", "#496b76", "#8a7040", "#47516f", "#704b82", "#76503b", "#3e665b"];
+
+// Expand each naughty wheel slice with varied, consent-forward prompts. Ten
+// distinct activities crossed with five different ways to play makes 46 new
+// options, bringing each category to 50 including its original four prompts.
+const naughtyActivitySeeds = {
+  "Kissing & Touch": ["Trade a trail of kisses from forehead to shoulders", "Take turns giving a kiss-and-pause countdown", "Explore a slow, fully clothed massage", "Try a mutual hand massage that turns into gentle caresses", "Dance cheek-to-cheek to one favorite song", "Take turns choosing a place for the next kiss", "Share a long cuddle with affectionate touch", "Try a playful hand-holding and eye-contact challenge", "Give a back rub and ask what pressure feels best", "Recreate the way you kissed on an early date"],
+  "Positions": ["Try a comfortable side-by-side position", "Experiment with a face-to-face seated position", "Use pillows to find a relaxed, supported position", "Try a side-lying position and adjust together", "Explore a seated cuddle that can become more intimate", "Choose a familiar position and change the angle gently", "Try a position that keeps you close enough to kiss", "Let the partner receiving touch choose a comfortable setup", "Find a position that keeps effort low and connection high", "Take turns suggesting one comfortable adjustment"],
+  "Oral Play": ["Ask what kind of oral attention sounds appealing tonight", "Take turns focusing on one partner's pleasure", "Explore kissing around the body before deciding what comes next", "Use hands together with oral touch if both enjoy it", "Agree on a signal for more, slower, or pause", "Share preferences for pressure and rhythm before beginning", "Take a break for kisses and check in", "Try a short session focused on one partner, then switch only if wanted", "Talk through safer-sex preferences and boundaries together", "Let the receiving partner guide with words or gestures"],
+  "Hands & Teasing": ["Take turns guiding a partner's hand", "Try a slow stop-and-start touch game", "Explore mutual touch over clothing", "Use fingertips to trace a path the other person chooses", "Take turns giving a gentle shoulder and neck massage", "Try a hands-only make-out session", "Let one partner give directions while the other explores", "Pause between touches to ask what feels good", "Explore a playful countdown before the next touch", "Try a blindfold only if both agree and set a stop signal"],
+  "Sensual Extras": ["Set a scene with a favorite playlist and soft lighting", "Give a massage with body-safe lotion you already own", "Pick a shared toy and discuss how you would like to use it", "Take a warm shower together with care around slippery surfaces", "Choose an outfit for each other that you both feel good in", "Try a cool or warm (never hot) cloth on the skin", "Make a cozy nest of blankets and pillows", "Explore a fragrance you both enjoy", "Use a mirror to share a favorite thing about each other", "Choose a familiar song as the soundtrack for a slow cuddle"],
+  "Roleplay & Fantasy": ["Invent a playful first-meeting scenario", "Pretend to be strangers meeting at a cozy café", "Take turns describing a fantasy without pressure to act it out", "Plan a fictional secret-agent rendezvous", "Try a playful admirer-and-crush scene", "Choose characters from a favorite fictional world", "Act out a flirtatious room-service scene at an imaginary hotel", "Create a shared story one sentence at a time", "Plan a pretend surprise date with a flirty reveal", "Pick a roleplay theme together and agree on boundaries first"],
+  "Slow & Intimate": ["Spend five minutes cuddling before deciding what comes next", "Take turns sharing one thing you adore about each other", "Try a slow breathing exercise while holding each other", "Give a gentle full-body massage with frequent check-ins", "Look into each other's eyes during a quiet embrace", "Share a shower or bath only if it is comfortable and safe", "Take turns asking for one small affectionate gesture", "Kiss slowly and pause whenever either person wants", "Cuddle under a blanket and talk about a favorite memory", "Set a relaxed pace with no goal beyond feeling close"],
+  "Surprise Me": ["Offer two ideas and let your partner choose", "Ask your partner to name a curious-but-comfortable yes", "Plan a gentle surprise after agreeing on boundaries", "Let each person add one mutually wanted twist", "Choose a favorite shared activity and make it more romantic", "Trade a playful compliment for a requested kiss", "Draw a surprise prompt from two options you approved together", "Take turns choosing the next affectionate gesture", "Revisit something you both enjoyed and add one small new detail", "Ask what would make tonight feel special, then do that"]
+};
+const naughtyPromptStyles = [
+  "Keep checking in and follow each other's comfort.",
+  "Take turns leading, with either person free to pause.",
+  "Keep it playful and stop if either person is unsure.",
+  "Go at an easy pace and only continue with an enthusiastic yes.",
+  "Agree on boundaries first, then enjoy the moment together."
+];
+naughtyCategories.forEach(category => {
+  const additions = naughtyActivitySeeds[category.name]
+    .flatMap(seed => naughtyPromptStyles.map(style => `${seed}. ${style}`))
+    .slice(0, 46);
+  category.ideas.push(...additions);
+});
 
 function dateNight(category, idea) {
   const [id, title, emoji, time, minutes, vibe, description, materials, steps, tip] = idea;
   return { id, category, title, emoji, time, minutes, vibe, description, materials, steps, tip };
 }
+
+const additionalDateIdeas = {
+  home: `Blanket Fort Floor Picnic
+Build-Your-Own Sundae Bar
+Two-Person Living Room Olympics
+Draw Each Other in Five Minutes
+Make a Tiny Museum of Your Home
+Invent a Secret Handshake
+Recreate a Childhood Snack
+Indoor Treasure Hunt for Two
+Make a Shared Dream Playlist
+Living Room Silent Disco
+Paper Airplane Distance Derby
+Create a Couple's Time Capsule
+Blindfolded Snack Taste Test
+Home Café with Handwritten Menus
+Sock Puppet Soap Opera
+Make a Mini Stop-Motion Film
+Design Your Ideal Tiny House
+Two-Person Blanket Maze
+Memory Lane Photo Quiz
+Make Up a Board Game Together
+DIY Couple's Awards Night
+Build the Tallest Card Tower
+Read Dramatic Reviews Aloud
+Draw a Map of Your Relationship
+Make a No-Buy Vision Board
+Pillow-Pile Stargazing Indoors
+Invent a New Holiday Together
+One-Song Lip Sync Showdown
+Make a Paper Crown for Each Other
+Create a Secret Code Alphabet
+Cozy Indoor Window-Watching Date
+Write a Two-Person Mystery Story
+Recreate a Movie Poster at Home
+Build a Domino Chain Reaction
+Make a Tiny Gallery of Doodles
+Guess the Childhood Memory
+Make Up New Names for Houseplants
+Two-Person Blanket Burrito Contest
+Home Trivia About Each Other
+Design Your Dream Date on $5
+Make a Miniature Paper City
+Trade Three-Minute Massages
+Shadow Puppet Theater — Story Swap
+Shadow Puppet Theater — Photo Challenge
+Shadow Puppet Theater — Mini Tournament
+Shadow Puppet Theater — Creative Workshop
+Shadow Puppet Theater — Mystery Round
+Couples Memory Map — Story Swap
+Couples Memory Map — Photo Challenge
+Couples Memory Map — Mini Tournament
+Couples Memory Map — Creative Workshop
+Couples Memory Map — Mystery Round
+Household Soundtrack — Story Swap
+Household Soundtrack — Photo Challenge
+Household Soundtrack — Mini Tournament
+Household Soundtrack — Creative Workshop
+Household Soundtrack — Mystery Round
+Cardboard Marble Course — Story Swap
+Cardboard Marble Course — Photo Challenge
+Cardboard Marble Course — Mini Tournament
+Cardboard Marble Course — Creative Workshop
+Cardboard Marble Course — Mystery Round
+Tiny Home Museum — Story Swap
+Tiny Home Museum — Photo Challenge
+Tiny Home Museum — Mini Tournament
+Tiny Home Museum — Creative Workshop
+Tiny Home Museum — Mystery Round
+Secret Handshake Lab — Story Swap
+Secret Handshake Lab — Photo Challenge
+Secret Handshake Lab — Mini Tournament
+Secret Handshake Lab — Creative Workshop
+Secret Handshake Lab — Mystery Round
+Paper Planetarium — Story Swap
+Paper Planetarium — Photo Challenge
+Paper Planetarium — Mini Tournament
+Paper Planetarium — Creative Workshop
+Paper Planetarium — Mystery Round
+Snack Bar Makeover — Story Swap
+Snack Bar Makeover — Photo Challenge
+Snack Bar Makeover — Mini Tournament
+Snack Bar Makeover — Creative Workshop
+Snack Bar Makeover — Mystery Round
+Room-to-Room Photo Quest — Story Swap
+Room-to-Room Photo Quest — Photo Challenge
+Room-to-Room Photo Quest — Mini Tournament
+Room-to-Room Photo Quest — Creative Workshop
+Room-to-Room Photo Quest — Mystery Round
+Blanket Tunnel Adventure — Story Swap
+Blanket Tunnel Adventure — Photo Challenge
+Blanket Tunnel Adventure — Mini Tournament
+Blanket Tunnel Adventure — Creative Workshop
+Blanket Tunnel Adventure — Mystery Round`,
+  out: `Neighborhood Photo Scavenger Hunt
+Find the Oldest Thing on Your Block
+Sunset Bench People-Watching
+Window-Shop for Your Imaginary Mansion
+Walk Until You Find a New Mural
+Take Turns Choosing Every Street
+Free Public Art Mini Tour
+Find Three Beautiful Doorways
+Library Date with Secret Book Picks
+Park Bench Two-Person Picnic
+Count Every Dog on a Walk
+Choose a New Route Home
+Cloud Shapes from a Hill
+Visit a Free Community Event
+Make a Five-Photo Color Hunt
+Explore a Public Garden Path
+Find the Quietest Place Nearby
+Window-Shop for Silly Gifts
+Draw the View from a Bus Stop
+Walk to Find the Best Street Name
+Bring-Your-Own-Mug Park Coffee
+Free Museum Day Micro-Date
+Find a Spot to Watch Trains
+Neighborhood Sound Safari
+Follow a Local History Plaque Trail
+Pick a Bench with the Best View
+Walk to a Little Free Library
+Find Your City's Hidden Stairway
+Take Turns Leading a Ten-Minute Walk
+Find Five Heart Shapes Outside
+Explore a Farmers Market on a Budget
+Choose Each Other's Photo Challenge
+Go Somewhere by Public Transit
+Find a Free Outdoor Concert
+Watch the Sky Change from a Park
+Find the Most Unusual Yard Decor
+Take a Walk by Streetlight
+Visit a Free Gallery Opening
+Find a New Favorite Corner Store Treat
+Draw a Map of Your Favorite Block
+Make a Tiny Park Picnic Menu
+Take the Long Way to Dessert
+Public Art Trail — Photo Challenge
+Public Art Trail — Discovery Walk
+Public Art Trail — Scavenger Hunt
+Public Art Trail — Mini Tour
+Public Art Trail — Sunset Edition
+Blue-Hour Neighborhood Walk — Photo Challenge
+Blue-Hour Neighborhood Walk — Discovery Walk
+Blue-Hour Neighborhood Walk — Scavenger Hunt
+Blue-Hour Neighborhood Walk — Mini Tour
+Blue-Hour Neighborhood Walk — Sunset Edition
+Free Gallery Hop — Photo Challenge
+Free Gallery Hop — Discovery Walk
+Free Gallery Hop — Scavenger Hunt
+Free Gallery Hop — Mini Tour
+Free Gallery Hop — Sunset Edition
+Street-Name Scavenger Hunt — Photo Challenge
+Street-Name Scavenger Hunt — Discovery Walk
+Street-Name Scavenger Hunt — Scavenger Hunt
+Street-Name Scavenger Hunt — Mini Tour
+Street-Name Scavenger Hunt — Sunset Edition
+Transit Stop Discovery — Photo Challenge
+Transit Stop Discovery — Discovery Walk
+Transit Stop Discovery — Scavenger Hunt
+Transit Stop Discovery — Mini Tour
+Transit Stop Discovery — Sunset Edition
+Pocket Park Picnic — Photo Challenge
+Pocket Park Picnic — Discovery Walk
+Pocket Park Picnic — Scavenger Hunt
+Pocket Park Picnic — Mini Tour
+Pocket Park Picnic — Sunset Edition
+Historic Marker Route — Photo Challenge
+Historic Marker Route — Discovery Walk
+Historic Marker Route — Scavenger Hunt
+Historic Marker Route — Mini Tour
+Historic Marker Route — Sunset Edition
+Sidewalk Chalk Showcase — Photo Challenge
+Sidewalk Chalk Showcase — Discovery Walk
+Sidewalk Chalk Showcase — Scavenger Hunt
+Sidewalk Chalk Showcase — Mini Tour
+Sidewalk Chalk Showcase — Sunset Edition
+Local Landmark Photo Quest — Photo Challenge
+Local Landmark Photo Quest — Discovery Walk
+Local Landmark Photo Quest — Scavenger Hunt
+Local Landmark Photo Quest — Mini Tour
+Local Landmark Photo Quest — Sunset Edition
+Community Calendar Adventure — Photo Challenge
+Community Calendar Adventure — Discovery Walk
+Community Calendar Adventure — Scavenger Hunt
+Community Calendar Adventure — Mini Tour
+Community Calendar Adventure — Sunset Edition`,
+  kitchen: `Pantry Pasta Remix Challenge
+Build the Best Toast from Leftovers
+Make a Two-Mug Soup Tasting
+Create a Snack Board Under Five Dollars
+Blind Spice Smell and Guess
+Invent a Signature Mocktail
+One Potato Three Ways Tasting
+Make Pancakes for Dinner
+Decorate Budget Cookies Together
+Create a Three-Ingredient Dip-Off
+Reinvent Instant Noodles as a Feast
+Make a Tiny Tea Pairing Flight
+Cook Each Other's Comfort Snack
+Build a Better Grilled Cheese
+Make a Fridge-Door Mystery Meal
+Create a Shared Spice Blend
+Try a New Fruit Two Ways
+Make a No-Bake Dessert Together
+Design a Two-Person Taco Bar
+Compete to Plate the Prettiest Snack
+Make Fancy Popcorn from Pantry Spices
+Host a Kitchen Soup Swap
+Create a Color-Themed Dinner
+Do a Blind Jam and Cheese Pairing
+Make a Two-Ingredient Flatbread
+Turn Leftovers into Mini Pizzas
+Invent a Dessert for Your Pet Rock
+Build a Cozy Hot Chocolate Flight
+Make a Tiny Brunch at Night
+Create a Dip for Whatever's in the Fridge
+Cook a Meal from One Pantry Shelf
+Recreate a Café Drink at Home
+Try a Recipe from a Library Cookbook
+Make Edible Fruit Faces for Each Other
+Create a $3 Grocery Store Challenge
+Build a Better Baked Potato Bar
+Make a Mini Picnic from Pantry Food
+Try a New-to-You Lentil Recipe
+Share a One-Pan Dinner Experiment
+Make Homemade Croutons and Soup
+Invent a New Way to Serve Apples
+Make a Tiny Dessert Tasting Menu
+Pantry Pasta Remix — Taste-Off
+Pantry Pasta Remix — Recipe Remix
+Pantry Pasta Remix — Budget Challenge
+Pantry Pasta Remix — Tasting Flight
+Pantry Pasta Remix — Kitchen Lab
+Three-Color Snack Board — Taste-Off
+Three-Color Snack Board — Recipe Remix
+Three-Color Snack Board — Budget Challenge
+Three-Color Snack Board — Tasting Flight
+Three-Color Snack Board — Kitchen Lab
+Homemade Mug Cake Lab — Taste-Off
+Homemade Mug Cake Lab — Recipe Remix
+Homemade Mug Cake Lab — Budget Challenge
+Homemade Mug Cake Lab — Tasting Flight
+Homemade Mug Cake Lab — Kitchen Lab
+Budget Taco Bar — Taste-Off
+Budget Taco Bar — Recipe Remix
+Budget Taco Bar — Budget Challenge
+Budget Taco Bar — Tasting Flight
+Budget Taco Bar — Kitchen Lab
+Blind Spice Tasting — Taste-Off
+Blind Spice Tasting — Recipe Remix
+Blind Spice Tasting — Budget Challenge
+Blind Spice Tasting — Tasting Flight
+Blind Spice Tasting — Kitchen Lab
+Leftover Rice Bowl — Taste-Off
+Leftover Rice Bowl — Recipe Remix
+Leftover Rice Bowl — Budget Challenge
+Leftover Rice Bowl — Tasting Flight
+Leftover Rice Bowl — Kitchen Lab
+Popcorn Seasoning Flight — Taste-Off
+Popcorn Seasoning Flight — Recipe Remix
+Popcorn Seasoning Flight — Budget Challenge
+Popcorn Seasoning Flight — Tasting Flight
+Popcorn Seasoning Flight — Kitchen Lab
+Mini Soup Tasting — Taste-Off
+Mini Soup Tasting — Recipe Remix
+Mini Soup Tasting — Budget Challenge
+Mini Soup Tasting — Tasting Flight
+Mini Soup Tasting — Kitchen Lab
+Fruit Dessert Studio — Taste-Off
+Fruit Dessert Studio — Recipe Remix
+Fruit Dessert Studio — Budget Challenge
+Fruit Dessert Studio — Tasting Flight
+Fruit Dessert Studio — Kitchen Lab
+Five-Dollar Produce Challenge — Taste-Off
+Five-Dollar Produce Challenge — Recipe Remix
+Five-Dollar Produce Challenge — Budget Challenge
+Five-Dollar Produce Challenge — Tasting Flight
+Five-Dollar Produce Challenge — Kitchen Lab`,
+  heat: `Write Each Other a Flirty Forecast
+Trade Slow Kisses Between Song Changes
+Create a Yes-Maybe-Not-Tonight List
+Whisper a Compliment Scavenger Hunt
+Take Turns Planning a Cozy Reveal
+Make a Private Two-Song Dance Set
+Share a Candlelit Question Round
+Describe Your Favorite Shared Memory
+Trade Gentle Shoulder Rubs
+Pick a Secret Word for Tonight
+Recreate Your First Flirty Conversation
+Make a Playlist for Getting Closer
+Trade Three Things You Adore
+Take Turns Choosing the Next Kiss
+Read a Romantic Scene Aloud
+Create a Slow-Burn Dessert Date
+Give Each Other a One-Minute Tease
+Plan a Fantasy Date with No Spending
+Write Notes for a Later Surprise
+Make a Cozy Compliment Countdown
+Choose Each Other's Favorite Scent
+Share a Warm Blanket and One Secret
+Give a Ten-Minute Hand Massage
+Take Turns Saying What Feels Good
+Make a Private Relationship Timeline
+Do a Slow Dance with No Talking
+Recreate a Favorite Almost-Kiss
+Pick a Kiss for Each Song
+Trade Gentle Hair-Brushing Turns
+Write a Flirty Note for Tomorrow
+Choose a Cozy Outfit for Each Other
+Share a Two-Person Candlelit Picnic
+Make a Menu of Little Affections
+Tell the Story of Your Best Chemistry
+Set a Timer for Unhurried Cuddling
+Create a Secret Compliment Signal
+Take Turns Choosing a Cozy Touch
+Share a Warm Drink in Bed
+Make a Private Date-Night Promise
+Ask Three Curious, Kind Questions
+End with a Long, Unhurried Hug
+Create a Soft-Lighting Slow Dance
+Flirty Question Jar — Question Round
+Flirty Question Jar — Slow-Dance Edition
+Flirty Question Jar — Compliment Challenge
+Flirty Question Jar — Memory Swap
+Flirty Question Jar — Private Surprise
+Slow-Dance Playlist — Question Round
+Slow-Dance Playlist — Slow-Dance Edition
+Slow-Dance Playlist — Compliment Challenge
+Slow-Dance Playlist — Memory Swap
+Slow-Dance Playlist — Private Surprise
+Compliment Coupon Exchange — Question Round
+Compliment Coupon Exchange — Slow-Dance Edition
+Compliment Coupon Exchange — Compliment Challenge
+Compliment Coupon Exchange — Memory Swap
+Compliment Coupon Exchange — Private Surprise
+Candlelit Memory Swap — Question Round
+Candlelit Memory Swap — Slow-Dance Edition
+Candlelit Memory Swap — Compliment Challenge
+Candlelit Memory Swap — Memory Swap
+Candlelit Memory Swap — Private Surprise
+Private Date Reveal — Question Round
+Private Date Reveal — Slow-Dance Edition
+Private Date Reveal — Compliment Challenge
+Private Date Reveal — Memory Swap
+Private Date Reveal — Private Surprise
+Gentle Massage Menu — Question Round
+Gentle Massage Menu — Slow-Dance Edition
+Gentle Massage Menu — Compliment Challenge
+Gentle Massage Menu — Memory Swap
+Gentle Massage Menu — Private Surprise
+First-Kiss Re-Creation — Question Round
+First-Kiss Re-Creation — Slow-Dance Edition
+First-Kiss Re-Creation — Compliment Challenge
+First-Kiss Re-Creation — Memory Swap
+First-Kiss Re-Creation — Private Surprise
+Whispered Compliment Game — Question Round
+Whispered Compliment Game — Slow-Dance Edition
+Whispered Compliment Game — Compliment Challenge
+Whispered Compliment Game — Memory Swap
+Whispered Compliment Game — Private Surprise
+Cozy Pillow Talk Hour — Question Round
+Cozy Pillow Talk Hour — Slow-Dance Edition
+Cozy Pillow Talk Hour — Compliment Challenge
+Cozy Pillow Talk Hour — Memory Swap
+Cozy Pillow Talk Hour — Private Surprise
+Affection Signal Challenge — Question Round
+Affection Signal Challenge — Slow-Dance Edition
+Affection Signal Challenge — Compliment Challenge
+Affection Signal Challenge — Memory Swap
+Affection Signal Challenge — Private Surprise`,
+  play: `Rock Paper Scissors Best-of-21
+Invent a Ridiculous Two-Person Sport
+Draw-and-Guess with Your Non-Dominant Hand
+One-Minute Paper Sculpture Contest
+Make a Two-Person Jeopardy Board
+Play Cards with Compliment Penalties
+Guess the Song from a Hummed Intro
+Build a Blindfolded Block Tower
+Create a Tiny Escape Room at Home
+Do a Five-Dollar Thrift Challenge
+Invent New Rules for Tic-Tac-Toe
+Two-Person Charades with Movie Titles
+Make a Paper Fortune Teller for Dates
+Try a Mystery Object Story Game
+Play the Alphabet Categories Challenge
+Create a Couples' Mini Crossword
+Do a No-Laugh Joke Duel
+Make a Doodle Relay Race
+Build a Deck-of-Cards Challenge Night
+Create a Two-Person Trivia Tournament
+Guess the Snack by Crunch Sound
+Do a Household Item Fashion Show
+Play Twenty Questions with Memories
+Make a Paper Ring Toss Tournament
+Invent a Tabletop Bowling Lane
+Have a Two-Person Puzzle Sprint
+Draw a Monster Together, One Line Each
+Play a Compliment Word Association Game
+Make a Mini Golf Course from Cups
+Try a Blindfolded Drawing Relay
+Create a Two-Person Scavenger Bingo
+Play a Silly Debate Championship
+Make a Secret Hand Signal Game
+Do a Coin Flip Story Adventure
+Create a Couple's Bingo Card
+Try a Sock Basketball Shootout
+Play a Mini Memory Match Challenge
+Invent a New Card Game in 20 Minutes
+Guess Each Other's Top Five Lists
+Host a Tiny Awards Show
+Make a Paper-Tower Engineering Contest
+Try a Two-Person Puzzle Swap
+Paper Cup Golf Course — Mini Tournament
+Paper Cup Golf Course — Speed Challenge
+Paper Cup Golf Course — Mystery Round
+Paper Cup Golf Course — Two-Person Showdown
+Paper Cup Golf Course — Silly Championship
+Two-Person Quiz Bowl — Mini Tournament
+Two-Person Quiz Bowl — Speed Challenge
+Two-Person Quiz Bowl — Mystery Round
+Two-Person Quiz Bowl — Two-Person Showdown
+Two-Person Quiz Bowl — Silly Championship
+Sock Toss Tournament — Mini Tournament
+Sock Toss Tournament — Speed Challenge
+Sock Toss Tournament — Mystery Round
+Sock Toss Tournament — Two-Person Showdown
+Sock Toss Tournament — Silly Championship
+Blindfolded Drawing Relay — Mini Tournament
+Blindfolded Drawing Relay — Speed Challenge
+Blindfolded Drawing Relay — Mystery Round
+Blindfolded Drawing Relay — Two-Person Showdown
+Blindfolded Drawing Relay — Silly Championship
+Household Item Runway — Mini Tournament
+Household Item Runway — Speed Challenge
+Household Item Runway — Mystery Round
+Household Item Runway — Two-Person Showdown
+Household Item Runway — Silly Championship
+Memory Match Challenge — Mini Tournament
+Memory Match Challenge — Speed Challenge
+Memory Match Challenge — Mystery Round
+Memory Match Challenge — Two-Person Showdown
+Memory Match Challenge — Silly Championship
+Mini Escape Room — Mini Tournament
+Mini Escape Room — Speed Challenge
+Mini Escape Room — Mystery Round
+Mini Escape Room — Two-Person Showdown
+Mini Escape Room — Silly Championship
+Doodle Telephone Game — Mini Tournament
+Doodle Telephone Game — Speed Challenge
+Doodle Telephone Game — Mystery Round
+Doodle Telephone Game — Two-Person Showdown
+Doodle Telephone Game — Silly Championship
+Silly Debate Championship — Mini Tournament
+Silly Debate Championship — Speed Challenge
+Silly Debate Championship — Mystery Round
+Silly Debate Championship — Two-Person Showdown
+Silly Debate Championship — Silly Championship
+Recyclable Trophy Contest — Mini Tournament
+Recyclable Trophy Contest — Speed Challenge
+Recyclable Trophy Contest — Mystery Round
+Recyclable Trophy Contest — Two-Person Showdown
+Recyclable Trophy Contest — Silly Championship`,
+  adventure: `Explore a Park You've Never Visited
+Take a Pocket-Sized Nature Safari
+Find a Trail by Flipping a Coin
+Watch Birds with a Homemade Checklist
+Follow a Creek or River Path
+Make a Leaf Shape Collection (Photos Only)
+Walk to the Highest Nearby View
+Find Five Different Tree Barks
+Take a Tiny Geocaching Adventure
+Explore a New Library Branch
+Visit a Neighborhood You Can Walk To
+Make a Sidewalk Color Treasure Hunt
+Find a Free Community Garden
+Follow a Public Art Map
+Watch Clouds from a New Hill
+Find a Nearby Footbridge
+Choose a New Bus Route Together
+Look for Constellations from a Park
+Take a Nature Texture Photo Walk
+Find the Smallest Free Museum Nearby
+Try a New-to-You Walking Trail
+Explore a Historic Cemetery Respectfully
+Find a Viewpoint at Golden Hour
+Take a Seasonal Signs Scavenger Walk
+Visit a Free Botanical Garden Day
+Find a New Picnic Table with a View
+Take a Mini Map-and-Compass Walk
+Discover a Local Landmark on Foot
+Collect Interesting Rock Photos
+Explore a Public Sculpture Garden
+Try a New Route Around Your Block
+Find a Quiet Place to Hear Night Sounds
+Take a Sunrise Walk with Thermos Coffee
+Visit a Free Outdoor Market
+Make a Two-Person Trail Bingo Card
+Follow the Shade on a Summer Walk
+Find Three Hidden Pocket Parks
+Take a Photo Walk in One Color
+Explore a New-to-You Neighborhood Park
+Find a Bench Facing Somewhere Lovely
+Walk to a Place You Usually Drive
+Make a Tiny Adventure from a Wrong Turn
+New Trail Bingo — Nature Bingo
+New Trail Bingo — Photo Quest
+New Trail Bingo — Discovery Walk
+New Trail Bingo — Trail Challenge
+New Trail Bingo — Tiny Expedition
+Pocket Nature Safari — Nature Bingo
+Pocket Nature Safari — Photo Quest
+Pocket Nature Safari — Discovery Walk
+Pocket Nature Safari — Trail Challenge
+Pocket Nature Safari — Tiny Expedition
+Creekside Discovery Walk — Nature Bingo
+Creekside Discovery Walk — Photo Quest
+Creekside Discovery Walk — Discovery Walk
+Creekside Discovery Walk — Trail Challenge
+Creekside Discovery Walk — Tiny Expedition
+Park-to-Park Route — Nature Bingo
+Park-to-Park Route — Photo Quest
+Park-to-Park Route — Discovery Walk
+Park-to-Park Route — Trail Challenge
+Park-to-Park Route — Tiny Expedition
+Bird-Spotting Scorecard — Nature Bingo
+Bird-Spotting Scorecard — Photo Quest
+Bird-Spotting Scorecard — Discovery Walk
+Bird-Spotting Scorecard — Trail Challenge
+Bird-Spotting Scorecard — Tiny Expedition
+Tree Canopy Photo Quest — Nature Bingo
+Tree Canopy Photo Quest — Photo Quest
+Tree Canopy Photo Quest — Discovery Walk
+Tree Canopy Photo Quest — Trail Challenge
+Tree Canopy Photo Quest — Tiny Expedition
+Free Garden Exploration — Nature Bingo
+Free Garden Exploration — Photo Quest
+Free Garden Exploration — Discovery Walk
+Free Garden Exploration — Trail Challenge
+Free Garden Exploration — Tiny Expedition
+Neighborhood Mural Hunt — Nature Bingo
+Neighborhood Mural Hunt — Photo Quest
+Neighborhood Mural Hunt — Discovery Walk
+Neighborhood Mural Hunt — Trail Challenge
+Neighborhood Mural Hunt — Tiny Expedition
+Sunset Lookout Picnic — Nature Bingo
+Sunset Lookout Picnic — Photo Quest
+Sunset Lookout Picnic — Discovery Walk
+Sunset Lookout Picnic — Trail Challenge
+Sunset Lookout Picnic — Tiny Expedition
+Random Bus Stop Adventure — Nature Bingo
+Random Bus Stop Adventure — Photo Quest
+Random Bus Stop Adventure — Discovery Walk
+Random Bus Stop Adventure — Trail Challenge
+Random Bus Stop Adventure — Tiny Expedition`,
+  unwind: `Read Side by Side with Tea
+Trade a Five-Minute Scalp Massage
+Make a Blanket Nest and Do Nothing
+Try a Gentle Two-Person Stretch
+Listen to a Full Album Together
+Do a Warm Towel Hand Treatment
+Take Turns Reading Childhood Books
+Watch Rain from the Coziest Window
+Make a Quiet Night Gratitude List
+Share a Slow Cup of Evening Tea
+Trade Gentle Foot Rubs
+Do a Two-Person Breathing Reset
+Make a Pillow Fort for a Nap
+Listen to a Free Guided Relaxation
+Brush Each Other's Hair Slowly
+Choose a Comfort Movie Scene to Rewatch
+Create a Calm Bedroom Playlist
+Make a Warm Washcloth Face Ritual
+Do a Quiet Five-Senses Check-In
+Sit Together with Phones Away
+Take Turns Choosing a Soothing Song
+Make a Cozy Bedtime Snack Plate
+Do a Gentle Neck and Shoulder Stretch
+Share a Blanket and a Short Story
+Write Down Tomorrow's Worries, Then Close Them
+Give Each Other a Hand Massage
+Do a Slow Walk Around the Block
+Make a Low-Light Reading Hour
+Try a Simple Partner Yoga Pose
+Listen to Night Sounds with the Window Open
+Create a Two-Person Wind-Down Routine
+Make a Warm Foot Soak at Home
+Share Three Things You Appreciate Today
+Settle in for a No-Agenda Evening
+Build a Soft Pillow Nest Together
+Take Turns Choosing a Relaxing Podcast
+Do a Gentle Guided Body Scan Together
+Make a Quiet Breakfast Plan for Tomorrow
+Share a Book of Poems Aloud
+Have a Candle-Free Cozy Lights Evening
+Watch the Sunset from Your Window
+Turn In Early and Make It a Date
+Tea and Poetry Pairing — Quiet Ritual
+Tea and Poetry Pairing — Cozy Challenge
+Tea and Poetry Pairing — Slow Evening Edition
+Tea and Poetry Pairing — Tea Pairing
+Tea and Poetry Pairing — Restful Reset
+Blanket Nest Reading Hour — Quiet Ritual
+Blanket Nest Reading Hour — Cozy Challenge
+Blanket Nest Reading Hour — Slow Evening Edition
+Blanket Nest Reading Hour — Tea Pairing
+Blanket Nest Reading Hour — Restful Reset
+Warm Foot Soak Ritual — Quiet Ritual
+Warm Foot Soak Ritual — Cozy Challenge
+Warm Foot Soak Ritual — Slow Evening Edition
+Warm Foot Soak Ritual — Tea Pairing
+Warm Foot Soak Ritual — Restful Reset
+Gentle Stretch and Rest — Quiet Ritual
+Gentle Stretch and Rest — Cozy Challenge
+Gentle Stretch and Rest — Slow Evening Edition
+Gentle Stretch and Rest — Tea Pairing
+Gentle Stretch and Rest — Restful Reset
+Rain Sounds Listening Date — Quiet Ritual
+Rain Sounds Listening Date — Cozy Challenge
+Rain Sounds Listening Date — Slow Evening Edition
+Rain Sounds Listening Date — Tea Pairing
+Rain Sounds Listening Date — Restful Reset
+Side-by-Side Coloring — Quiet Ritual
+Side-by-Side Coloring — Cozy Challenge
+Side-by-Side Coloring — Slow Evening Edition
+Side-by-Side Coloring — Tea Pairing
+Side-by-Side Coloring — Restful Reset
+Pillow Fort Audiobook — Quiet Ritual
+Pillow Fort Audiobook — Cozy Challenge
+Pillow Fort Audiobook — Slow Evening Edition
+Pillow Fort Audiobook — Tea Pairing
+Pillow Fort Audiobook — Restful Reset
+Five-Minute Breathing Reset — Quiet Ritual
+Five-Minute Breathing Reset — Cozy Challenge
+Five-Minute Breathing Reset — Slow Evening Edition
+Five-Minute Breathing Reset — Tea Pairing
+Five-Minute Breathing Reset — Restful Reset
+Quiet Gratitude Jar — Quiet Ritual
+Quiet Gratitude Jar — Cozy Challenge
+Quiet Gratitude Jar — Slow Evening Edition
+Quiet Gratitude Jar — Tea Pairing
+Quiet Gratitude Jar — Restful Reset
+Soft-Lights Album Night — Quiet Ritual
+Soft-Lights Album Night — Cozy Challenge
+Soft-Lights Album Night — Slow Evening Edition
+Soft-Lights Album Night — Tea Pairing
+Soft-Lights Album Night — Restful Reset`,
+  escape: `Plan a Dream Weekend on a Tiny Budget
+Take a Virtual Museum Tour Together
+Map a Future Day Trip for Under $20
+Make a Postcard for Your Future Selves
+Choose a Random Nearby Town to Explore
+Have a Living-Room Train Journey
+Plan a One-Bag Imaginary Getaway
+Build a Blanket Fort Cabin Retreat
+Take a Free Walking Tour in Your City
+Create a Two-Person Travel Bucket List
+Make a Mini Road Trip Playlist
+Try a Virtual Aquarium Visit
+Plan a Sunrise Breakfast Somewhere New
+Choose a Scenic Bus Ride and Back
+Design Your Ideal Cheap Weekend Away
+Make a Travel Scrapbook from Old Photos
+Create a Staycation Passport at Home
+Pick a Local Landmark for a Micro-Trip
+Make a Tiny Travel Guide for Each Other
+Explore a Nearby Town by Public Transit
+Have a Hotel Lobby Coffee Date
+Visit a Free Historic Site Nearby
+Create a Travel-Themed Dinner at Home
+Plan a No-Spend Neighborhood Staycation
+Make a Paper Map of Places You Love
+Pick a Dream Destination and Research One Hour
+Take a Virtual Hike Somewhere Far Away
+Plan a Picnic at a New-to-You Park
+Create a Two-Person Travel Quiz
+Build a Cardboard Suitcase for a Staycation
+Make a Vacation Day Itinerary for Home
+Choose a Place by Closing Your Eyes on a Map
+Plan a Scenic Walk with a Café Stop
+Have a Living-Room Beach Day
+Make a List of Nearby Free Attractions
+Create a Photo Slideshow from a Past Trip
+Take a Ferry or Train Ride if Nearby
+Plan a Future Camping Night in the Backyard
+Have a Passport-Free World Tour at Home
+Choose a Local Place You've Always Passed
+Build a Tiny Itinerary from Three Coin Flips
+Create a Cozy Airport Lounge at Home
+Budget Day-Trip Map — Micro-Trip Plan
+Budget Day-Trip Map — Staycation Challenge
+Budget Day-Trip Map — Scenic Adventure
+Budget Day-Trip Map — Travel Quest
+Budget Day-Trip Map — Budget Getaway
+Backyard Campout — Micro-Trip Plan
+Backyard Campout — Staycation Challenge
+Backyard Campout — Scenic Adventure
+Backyard Campout — Travel Quest
+Backyard Campout — Budget Getaway
+Local History Walking Tour — Micro-Trip Plan
+Local History Walking Tour — Staycation Challenge
+Local History Walking Tour — Scenic Adventure
+Local History Walking Tour — Travel Quest
+Local History Walking Tour — Budget Getaway
+Staycation Passport — Micro-Trip Plan
+Staycation Passport — Staycation Challenge
+Staycation Passport — Scenic Adventure
+Staycation Passport — Travel Quest
+Staycation Passport — Budget Getaway
+Scenic Transit Loop — Micro-Trip Plan
+Scenic Transit Loop — Staycation Challenge
+Scenic Transit Loop — Scenic Adventure
+Scenic Transit Loop — Travel Quest
+Scenic Transit Loop — Budget Getaway
+Living-Room Train Journey — Micro-Trip Plan
+Living-Room Train Journey — Staycation Challenge
+Living-Room Train Journey — Scenic Adventure
+Living-Room Train Journey — Travel Quest
+Living-Room Train Journey — Budget Getaway
+Future Cabin Weekend Plan — Micro-Trip Plan
+Future Cabin Weekend Plan — Staycation Challenge
+Future Cabin Weekend Plan — Scenic Adventure
+Future Cabin Weekend Plan — Travel Quest
+Future Cabin Weekend Plan — Budget Getaway
+Free Museum Micro-Trip — Micro-Trip Plan
+Free Museum Micro-Trip — Staycation Challenge
+Free Museum Micro-Trip — Scenic Adventure
+Free Museum Micro-Trip — Travel Quest
+Free Museum Micro-Trip — Budget Getaway
+Sunrise Park Picnic — Micro-Trip Plan
+Sunrise Park Picnic — Staycation Challenge
+Sunrise Park Picnic — Scenic Adventure
+Sunrise Park Picnic — Travel Quest
+Sunrise Park Picnic — Budget Getaway
+Postcard to Future Selves — Micro-Trip Plan
+Postcard to Future Selves — Staycation Challenge
+Postcard to Future Selves — Scenic Adventure
+Postcard to Future Selves — Travel Quest
+Postcard to Future Selves — Budget Getaway`
+};
 
 const activities = [
   ...[
@@ -94,8 +878,51 @@ const activities = [
     ["far-picnic", "A Picnic That Feels Far", "🧺", "2 hr", 140, "Romantic", "Drive somewhere that feels like you left town, even if you did not, and eat outside.", ["A picnic", "A blanket", "A destination that is not your usual park"], ["Pack food that is good cold, plus something to drink.", "Drive far enough that the way home feels like a return.", "Eat without a table if you can.", "Stay after the food for a walk or a long sit.", "Play one song in the car that belongs to the two of you."], "Check bathrooms, weather, and daylight before you commit to the spot."],
     ["sunrise-coffee-out", "Sunrise Coffee, Out", "☕", "90 min", 90, "Easy", "Get up, leave the house, and drink the first coffee somewhere that is not your kitchen.", ["An early alarm", "A café, diner, or thermos and a view"], ["Set the alarm and put it across the room so you both get up.", "Do not open email.", "Go to a place with a window, a counter, or a view.", "Sit on the same side if you can.", "Come home and get back in bed if the day allows."], "This only works if tonight's bedtime is part of the plan."],
     ["bag-by-the-door", "Bags by the Door", "🧳", "Overnight", 800, "Overnight", "Pack a small bag in the afternoon so the night can become a stay without a scramble.", ["Overnight bags packed early", "A flexible booking or a ready home plan"], ["Pack before evening, including the thing you hope gets seen.", "Decide the trigger: if you are both still awake and wanting to go, you go.", "If you stay home, use the bag as a costume change and run the hotel rules anyway.", "Either version ends with breakfast together.", "Tell each other which version you hope happens."], "Have the booking cancelable, or be honestly happy with the at-home version."]
-  ].map(idea => dateNight("escape", idea))
+  ].map(idea => dateNight("escape", idea)),
+  ...Object.entries(additionalDateIdeas).flatMap(([categoryId, titles]) =>
+    titles.split("\n").map((title, index) => {
+      const emoji = categories.find(category => category.id === categoryId).emoji;
+      const minutes = [30, 45, 60, 75, 90][index % 5];
+      const vibes = ["Easy", "Playful", "Cozy", "Romantic", "Adventure"];
+      const details = [
+        `Make ${title.toLowerCase()} your whole plan for the evening, with a little room for spontaneous detours.`,
+        `Try ${title.toLowerCase()} together at an unhurried pace and see what unexpected moments show up.`,
+        `Turn ${title.toLowerCase()} into a small shared ritual you can make your own.`,
+        `Keep ${title.toLowerCase()} simple, curious, and focused on enjoying each other's company.`
+      ];
+      const steps = [
+        `Agree on what ${title.toLowerCase()} means to each of you before you begin.`,
+        "Gather a few things you already have and set a comfortable time limit.",
+        "Take turns choosing what happens next so you both shape the date.",
+        "Pause halfway through for a snack, a stretch, or a favorite song.",
+        "Finish by sharing the moment you want to remember and one idea for next time."
+      ];
+      const materialsByCategory = {
+        home: ["Things you already have at home", "A little music (optional)"],
+        out: ["Comfortable shoes", "Water", "Transit fare or a small treat (optional)"],
+        kitchen: ["A few pantry ingredients", "Plates or cups", "A little music (optional)"],
+        heat: ["A comfortable private space", "Water", "Anything you both already enjoy"],
+        play: ["Paper, a pen, or a deck of cards", "A silly prize from home (optional)"],
+        adventure: ["Comfortable shoes", "Water", "A phone for directions or photos (optional)"],
+        unwind: ["A blanket or soft towels", "Water or tea", "Low lighting (optional)"],
+        escape: ["A small bag or notebook", "A nearby place to explore", "A simple snack"]
+      };
+      return dateNight(categoryId, [
+        `${categoryId}-extra-${String(index + 1).padStart(2, "0")}`,
+        title,
+        emoji,
+        minutes < 60 ? `${minutes} min` : `${minutes / 60} hr`,
+        minutes,
+        vibes[index % vibes.length],
+        details[index % details.length],
+        materialsByCategory[categoryId],
+        steps,
+        "Keep it low pressure and within the budget you agreed on. The best part is doing it together."
+      ]);
+    })
+  )
 ];
+
 
 const emojiGroups = [
   { id: "faces", name: "Faces", emoji: "😀 😃 😄 😁 😆 😅 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😋 😛 😜 🤪 😎 🤓 🧐 🤗 🤭 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 😏 😒 🙄 😬 😮‍💨 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🥵 🥶 🥳 🥺 😭 😢 😤 😠 😡 🤯 😳 🫣 🫢 🤭 🤠 🥸 👻 💩 👽 🤖 🎃" },
@@ -227,6 +1054,16 @@ function initializeSettings() {
   } catch (error) {
     console.error("Could not load saved wheel preferences.", error);
   }
+  try {
+    const savedServices = localStorage.getItem("afterDarkStreamingServices");
+    if (savedServices !== null) {
+      const parsedServices = JSON.parse(savedServices);
+      if (!Array.isArray(parsedServices)) throw new Error("Saved streaming services have an invalid format.");
+      selectedStreamingServices = [...new Set(parsedServices.filter(service => streamingServices.includes(service)))];
+    }
+  } catch (error) {
+    console.error("Could not load saved streaming services.", error);
+  }
   selectedEmoji = selectedAvatar;
   syncWheelPrefControls();
   updateAvatarDisplay();
@@ -234,6 +1071,7 @@ function initializeSettings() {
   renderEmojiGrid();
   selectEmoji(selectedEmoji);
   renderBlockedCategories();
+  renderStreamingServices();
   renderBlockedActivityCategoryOptions();
   renderBlockedActivityOptions();
   drawWheel();
@@ -366,13 +1204,18 @@ function renderBlockedCategories() {
   document.getElementById("blocked-categories").innerHTML = categories.map(category => {
     const count = activities.filter(activity => activity.category === category.id).length;
     const isBlocked = blockedCategories.has(category.id);
-    return `<label class="blocked-category"><input type="checkbox" data-block-category="${category.id}" ${isBlocked ? "checked" : ""}><span><b>${category.emoji} ${category.name}</b><small>${isBlocked ? `All ${count} activities blocked` : `Block all ${count} activities`}</small></span></label>`;
+    const status = category.id === "sex"
+      ? isBlocked ? "Naughty wheel blocked" : "Block the naughty wheel"
+      : category.id === "movie"
+        ? isBlocked ? "Movie Night wheel blocked" : "Block the Movie Night wheel"
+      : isBlocked ? `All ${count} activities blocked` : `Block all ${count} activities`;
+    return `<label class="blocked-category"><input type="checkbox" data-block-category="${category.id}" ${isBlocked ? "checked" : ""}><span><b>${category.emoji} ${category.name}</b><small>${status}</small></span></label>`;
   }).join("");
 }
 
 function renderBlockedActivityCategoryOptions() {
   const select = document.getElementById("block-activity-category");
-  select.innerHTML = `<option value="all">All categories</option>` + categories.map(category =>
+  select.innerHTML = `<option value="all">All categories</option>` + categories.filter(category => category.id !== "sex" && category.id !== "movie").map(category =>
     `<option value="${category.id}">${category.emoji} ${category.name}</option>`
   ).join("");
 }
@@ -403,8 +1246,8 @@ function renderBlockedActivityOptions() {
 }
 
 function updateSpinAvailability() {
-  const hasAvailableActivity = getAvailableActivities().length > 0;
-  const hasWheelActivity = getWheelActivities().length > 0;
+  const hasAvailableActivity = getAvailableActivities().length > 0 || !blockedCategories.has("sex") || !blockedCategories.has("movie");
+  const hasWheelActivity = getWheelActivities().length > 0 || !blockedCategories.has("sex") || !blockedCategories.has("movie");
   spinButton.disabled = spinning || !hasWheelActivity;
   if (!hasAvailableActivity && !spinning) {
     spinStatus.textContent = "Every date is blocked. Open settings and let a few back in.";
@@ -450,7 +1293,9 @@ function drawWheel() {
   const radius = size / 2 - 12;
   const wheelActivities = getWheelActivities();
   const wheelCategories = categories.filter(category =>
-    wheelActivities.some(activity => activity.category === category.id)
+    category.id === "sex" || category.id === "movie"
+      ? !blockedCategories.has(category.id)
+      : wheelActivities.some(activity => activity.category === category.id)
   );
   const slice = wheelCategories.length ? (Math.PI * 2) / wheelCategories.length : 0;
   context.clearRect(0, 0, size, size);
@@ -517,7 +1362,7 @@ function drawWheel() {
 function renderCategories() {
   homeCategories.innerHTML = categories.map(category => {
     const count = getAvailableActivities().filter(activity => activity.category === category.id).length;
-    const status = count ? `${count} available ideas` : "Blocked in settings";
+    const status = category.id === "sex" ? "Spin for a naughty prompt" : category.id === "movie" ? "Spin three wheels to plan your movie night" : count ? `${count} available ideas` : "Blocked in settings";
     return `<button type="button" class="category-card" data-category="${category.id}" style="background:${category.color};border-color:${category.color}"><span class="category-emoji" aria-hidden="true">${category.emoji}</span><strong>${category.name}</strong><small>${status} · ${category.description}</small></button>`;
   }).join("");
 }
@@ -527,14 +1372,14 @@ function renderFilters() {
   const allCount = availableActivities.length;
   const favoriteCount = availableActivities.filter(activity => favoriteActivities.has(activity.id)).length;
   filterContainer.innerHTML = `<button type="button" class="filter-chip ${selectedCategory === "all" ? "active" : ""}" data-filter="all">All ideas <span>(${allCount})</span></button><button type="button" class="filter-chip ${selectedCategory === favoritesFilter ? "active" : ""}" data-filter="${favoritesFilter}">♥ Favorites <span>(${favoriteCount})</span></button>` +
-    categories.map(category => {
+    categories.filter(category => category.id !== "sex" && category.id !== "movie").map(category => {
       const count = availableActivities.filter(activity => activity.category === category.id).length;
       return `<button type="button" class="filter-chip ${selectedCategory === category.id ? "active" : ""}" data-filter="${category.id}">${category.emoji} ${category.shortName} <span>(${count})</span></button>`;
     }).join("");
   const mobileCategorySelect = document.getElementById("mobile-category-filter");
   if (mobileCategorySelect) {
     mobileCategorySelect.innerHTML = `<option value="all">All ideas (${allCount})</option><option value="${favoritesFilter}">♥ Favorites (${favoriteCount})</option>` +
-      categories.map(category => {
+      categories.filter(category => category.id !== "sex" && category.id !== "movie").map(category => {
         const count = availableActivities.filter(activity => activity.category === category.id).length;
         return `<option value="${category.id}">${category.emoji} ${category.name} (${count})</option>`;
       }).join("");
@@ -816,11 +1661,200 @@ function triggerCelebration() {
   }, 1500);
 }
 
+const naughtyWheel = document.getElementById("naughty-wheel");
+const naughtyWheelContext = naughtyWheel.getContext("2d");
+const naughtySpinButton = document.getElementById("naughty-spin-button");
+let naughtyWheelRotation = 0;
+let naughtySpinning = false;
+
+function drawNaughtyWheel() {
+  const size = naughtyWheel.width;
+  const center = size / 2;
+  const radius = size / 2 - 10;
+  const slice = (Math.PI * 2) / naughtyCategories.length;
+  naughtyWheelContext.clearRect(0, 0, size, size);
+  naughtyCategories.forEach((category, index) => {
+    const start = -Math.PI / 2 + index * slice;
+    naughtyWheelContext.beginPath();
+    naughtyWheelContext.moveTo(center, center);
+    naughtyWheelContext.arc(center, center, radius, start, start + slice);
+    naughtyWheelContext.closePath();
+    naughtyWheelContext.fillStyle = category.color;
+    naughtyWheelContext.fill();
+    naughtyWheelContext.strokeStyle = "#f8e8ee";
+    naughtyWheelContext.lineWidth = 3;
+    naughtyWheelContext.stroke();
+    const mid = start + slice / 2;
+    naughtyWheelContext.save();
+    naughtyWheelContext.translate(center + Math.cos(mid) * radius * .69, center + Math.sin(mid) * radius * .69);
+    naughtyWheelContext.rotate(mid + Math.PI / 2);
+    naughtyWheelContext.fillStyle = "#fff4f7";
+    naughtyWheelContext.textAlign = "center";
+    naughtyWheelContext.textBaseline = "middle";
+    naughtyWheelContext.font = "700 12px 'Outfit', 'Segoe UI', sans-serif";
+    const words = category.name.split(" ");
+    if (words.length > 1) {
+      naughtyWheelContext.fillText(words.slice(0, -1).join(" "), 0, -7, 96);
+      naughtyWheelContext.fillText(words.at(-1), 0, 9, 96);
+    } else {
+      naughtyWheelContext.fillText(category.name, 0, 0, 96);
+    }
+    naughtyWheelContext.restore();
+  });
+  naughtyWheelContext.beginPath();
+  naughtyWheelContext.arc(center, center, radius, 0, Math.PI * 2);
+  naughtyWheelContext.strokeStyle = "#fff4f7";
+  naughtyWheelContext.lineWidth = 6;
+  naughtyWheelContext.stroke();
+}
+
+function showNaughtyWheel() {
+  const dialog = document.getElementById("naughty-dialog");
+  const result = document.getElementById("naughty-result");
+  result.textContent = "Every prompt is optional. Only an enthusiastic yes counts.";
+  result.classList.remove("has-result");
+  drawNaughtyWheel();
+  if (!dialog.open) dialog.showModal();
+}
+
+function spinNaughtyWheel() {
+  if (naughtySpinning) return;
+  naughtySpinning = true;
+  naughtySpinButton.disabled = true;
+  const sliceDegrees = 360 / naughtyCategories.length;
+  const categoryIndex = Math.floor(Math.random() * naughtyCategories.length);
+  const targetDegrees = 360 - (categoryIndex + .5) * sliceDegrees;
+  const currentDegrees = ((naughtyWheelRotation % 360) + 360) % 360;
+  naughtyWheelRotation += 360 * 5 + ((targetDegrees - currentDegrees + 360) % 360);
+  naughtyWheel.style.transform = `rotate(${naughtyWheelRotation}deg)`;
+  const category = naughtyCategories[categoryIndex];
+  const idea = category.ideas[Math.floor(Math.random() * category.ideas.length)];
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.setTimeout(() => {
+    const result = document.getElementById("naughty-result");
+    result.textContent = `${category.name}: ${idea}`;
+    result.classList.add("has-result");
+    naughtySpinning = false;
+    naughtySpinButton.disabled = false;
+  }, prefersReducedMotion ? 60 : 2900);
+}
+
+const movieWheelRotations = { genre: 0, service: 0, picker: 0 };
+const movieWheelEntries = {
+  genre: movieGenres,
+  picker: ["He picks", "She picks"]
+};
+function drawMovieWheel(canvasId, entries) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext("2d");
+  const size = canvas.width;
+  const center = size / 2;
+  const radius = center - 8;
+  const slice = (Math.PI * 2) / entries.length;
+  ctx.clearRect(0, 0, size, size);
+  entries.forEach((entry, index) => {
+    const start = -Math.PI / 2 + index * slice;
+    const middle = start + slice / 2;
+    ctx.beginPath();
+    ctx.moveTo(center, center);
+    ctx.arc(center, center, radius, start, start + slice);
+    ctx.closePath();
+    ctx.fillStyle = movieWheelColors[index % movieWheelColors.length];
+    ctx.fill();
+    ctx.strokeStyle = "#fffdf9";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(center + Math.cos(middle) * radius * .67, center + Math.sin(middle) * radius * .67);
+    ctx.rotate(middle + Math.PI / 2);
+    ctx.fillStyle = "#fffdf9";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `700 ${entries.length > 8 ? 10 : entries.length > 5 ? 11 : 13}px 'Outfit', 'Segoe UI', sans-serif`;
+    ctx.fillText(entry, 0, 0, size * .31);
+    ctx.restore();
+  });
+  ctx.beginPath();
+  ctx.arc(center, center, radius, 0, Math.PI * 2);
+  ctx.strokeStyle = "#fffdf9";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+}
+function drawMovieWheels() {
+  drawMovieWheel("movie-genre-wheel", movieWheelEntries.genre);
+  drawMovieWheel("movie-service-wheel", selectedStreamingServices.length ? selectedStreamingServices : ["Choose services in Settings"]);
+  drawMovieWheel("movie-picker-wheel", movieWheelEntries.picker);
+}
+function renderStreamingServices() {
+  const container = document.getElementById("streaming-services");
+  if (!container) return;
+  container.innerHTML = streamingServices.map(service =>
+    `<label class="blocked-category"><input type="checkbox" data-streaming-service="${service}" ${selectedStreamingServices.includes(service) ? "checked" : ""}><span><b>${service}</b><small>${selectedStreamingServices.includes(service) ? "Included in the Movie Night wheel" : "Not selected"}</small></span></label>`
+  ).join("");
+  updateMovieSpinButton();
+}
+function updateMovieSpinButton() {
+  const button = document.getElementById("movie-spin-button");
+  if (!button) return;
+  button.disabled = movieSpinning || selectedStreamingServices.length === 0;
+  if (!selectedStreamingServices.length) {
+    document.getElementById("movie-service-result").textContent = "Select at least one service in Settings";
+  }
+}
+function showMovieNight() {
+  drawMovieWheels();
+  document.getElementById("movie-genre-result").textContent = "Spin to pick a genre";
+  document.getElementById("movie-service-result").textContent = selectedStreamingServices.length ? "Spin to pick a service you have" : "Select at least one service in Settings";
+  document.getElementById("movie-picker-result").textContent = "An even 50/50 chance";
+  updateMovieSpinButton();
+  const dialog = document.getElementById("movie-dialog");
+  if (!dialog.open) dialog.showModal();
+}
+let movieSpinning = false;
+function spinMovieWheels() {
+  if (movieSpinning || !selectedStreamingServices.length) return;
+  movieSpinning = true;
+  updateMovieSpinButton();
+  const choices = [
+    { key: "genre", entries: movieWheelEntries.genre, resultId: "movie-genre-result" },
+    { key: "service", entries: selectedStreamingServices, resultId: "movie-service-result" },
+    { key: "picker", entries: movieWheelEntries.picker, resultId: "movie-picker-result" }
+  ];
+  const picks = choices.map(choice => {
+    const index = Math.floor(Math.random() * choice.entries.length);
+    const sliceDegrees = 360 / choice.entries.length;
+    const targetDegrees = 360 - (index + .5) * sliceDegrees;
+    const currentDegrees = ((movieWheelRotations[choice.key] % 360) + 360) % 360;
+    movieWheelRotations[choice.key] += 360 * 5 + ((targetDegrees - currentDegrees + 360) % 360);
+    document.getElementById(`movie-${choice.key}-wheel`).style.transform = `rotate(${movieWheelRotations[choice.key]}deg)`;
+    return { resultId: choice.resultId, value: choice.entries[index] };
+  });
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.setTimeout(() => {
+    picks.forEach(pick => { document.getElementById(pick.resultId).textContent = pick.value; });
+    movieSpinning = false;
+    updateMovieSpinButton();
+  }, reducedMotion ? 60 : 2900);
+}
+function saveStreamingServices() {
+  try {
+    localStorage.setItem("afterDarkStreamingServices", JSON.stringify(selectedStreamingServices));
+    document.getElementById("settings-status").textContent = "Streaming services saved on this device.";
+  } catch (error) {
+    document.getElementById("settings-status").textContent = "Services updated for now, but couldn't be saved on this device.";
+    console.error("Could not save streaming services.", error);
+  }
+  renderStreamingServices();
+  drawMovieWheels();
+}
+
 function spinWheel() {
   if (spinning) return;
   const wheelActivities = getWheelActivities();
   const availableCategories = categories.filter(category =>
-    wheelActivities.some(activity => activity.category === category.id)
+    category.id === "sex" || category.id === "movie"
+      ? !blockedCategories.has(category.id)
+      : wheelActivities.some(activity => activity.category === category.id)
   );
   if (!availableCategories.length) {
     updateSpinAvailability();
@@ -835,21 +1869,36 @@ function spinWheel() {
   }
   const category = availableCategories[Math.floor(Math.random() * availableCategories.length)];
   const categoryIndex = availableCategories.indexOf(category);
+  const sliceDegrees = 360 / availableCategories.length;
+  const targetDegrees = availableCategories.length === 1 ? 0 : 360 - (categoryIndex + .5) * sliceDegrees;
+  const currentDegrees = ((wheelRotation % 360) + 360) % 360;
+  const startRotation = wheelRotation;
+  const extraDegrees = 360 * (5 + Math.floor(Math.random() * 3));
+  wheelRotation += extraDegrees + ((targetDegrees - currentDegrees + 360) % 360);
+  wheel.style.transform = `rotate(${wheelRotation}deg)`;
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!prefersReducedMotion) trackSpinTicks(sliceDegrees, startRotation);
+  if (category.id === "sex" || category.id === "movie") {
+    window.setTimeout(() => {
+      if (spinTickFrame) {
+        cancelAnimationFrame(spinTickFrame);
+        spinTickFrame = null;
+      }
+      spinning = false;
+      drawWheel();
+      updateSpinAvailability();
+      spinStatus.textContent = category.id === "sex" ? "Sex selected. Spin the naughty wheel for an idea." : "Movie Night selected. Pick your genre, service, and chooser.";
+      if (category.id === "sex") showNaughtyWheel();
+      else showMovieNight();
+    }, prefersReducedMotion ? 60 : 4450);
+    return;
+  }
   const categoryOptions = wheelActivities.filter(activity => activity.category === category.id);
   const freshOptions = categoryOptions.filter(activity => !recentSpunIds.includes(activity.id));
   const options = freshOptions.length ? freshOptions : categoryOptions;
   const activity = options[Math.floor(Math.random() * options.length)];
   recentSpunIds.push(activity.id);
   if (recentSpunIds.length > 8) recentSpunIds.shift();
-  const sliceDegrees = 360 / availableCategories.length;
-  const targetDegrees = availableCategories.length === 1 ? 0 : 360 - (categoryIndex + .5) * sliceDegrees;
-  const currentDegrees = ((wheelRotation % 360) + 360) % 360;
-  const extraDegrees = 360 * (5 + Math.floor(Math.random() * 3));
-  const startRotation = wheelRotation;
-  wheelRotation += extraDegrees + ((targetDegrees - currentDegrees + 360) % 360);
-  wheel.style.transform = `rotate(${wheelRotation}deg)`;
-  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!prefersReducedMotion) trackSpinTicks(sliceDegrees, startRotation);
   window.setTimeout(() => {
     if (spinTickFrame) {
       cancelAnimationFrame(spinTickFrame);
@@ -923,7 +1972,10 @@ document.querySelectorAll("[data-view='library'].subtle-link").forEach(button =>
 document.getElementById("back-to-wheel-button").addEventListener("click", () => showView("home"));
 homeCategories.addEventListener("click", event => {
   const button = event.target.closest("[data-category]");
-  if (button) openLibrary(button.dataset.category);
+  if (!button) return;
+  if (button.dataset.category === "sex") showNaughtyWheel();
+  else if (button.dataset.category === "movie") showMovieNight();
+  else openLibrary(button.dataset.category);
 });
 filterContainer.addEventListener("click", event => {
   const button = event.target.closest("[data-filter]");
@@ -1044,6 +2096,18 @@ document.getElementById("activity-dialog").addEventListener("close", () => { cle
 document.getElementById("activity-dialog").addEventListener("click", event => {
   if (event.target === event.currentTarget) event.currentTarget.close();
 });
+document.getElementById("naughty-spin-button").addEventListener("click", spinNaughtyWheel);
+document.getElementById("naughty-close").addEventListener("click", () => document.getElementById("naughty-dialog").close());
+document.getElementById("naughty-dialog").addEventListener("click", event => {
+  if (event.target === event.currentTarget && !naughtySpinning) event.currentTarget.close();
+});
+document.getElementById("movie-spin-button").addEventListener("click", spinMovieWheels);
+document.getElementById("movie-close").addEventListener("click", () => {
+  if (!movieSpinning) document.getElementById("movie-dialog").close();
+});
+document.getElementById("movie-dialog").addEventListener("click", event => {
+  if (event.target === event.currentTarget && !movieSpinning) event.currentTarget.close();
+});
 const settingsDialog = document.getElementById("settings-dialog");
 document.getElementById("settings-button").addEventListener("click", () => settingsDialog.showModal());
 document.getElementById("settings-close").addEventListener("click", () => settingsDialog.close());
@@ -1056,6 +2120,13 @@ document.getElementById("blocked-categories").addEventListener("change", event =
   if (checkbox.checked) blockedCategories.add(checkbox.dataset.blockCategory);
   else blockedCategories.delete(checkbox.dataset.blockCategory);
   saveActivityBlocks();
+});
+document.getElementById("streaming-services").addEventListener("change", event => {
+  const checkbox = event.target.closest("[data-streaming-service]");
+  if (!checkbox) return;
+  if (checkbox.checked) selectedStreamingServices.push(checkbox.dataset.streamingService);
+  else selectedStreamingServices = selectedStreamingServices.filter(service => service !== checkbox.dataset.streamingService);
+  saveStreamingServices();
 });
 const debouncedRenderBlockedOptions = debounce(renderBlockedActivityOptions, 120);
 document.getElementById("block-activity-search").addEventListener("input", debouncedRenderBlockedOptions);
