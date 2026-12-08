@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#140a14">
+    <meta name="description" content="Date night ideas for Kayla and Aric. Spin the wheel, pick a night, and make a memory together.">
+    <title>Date Night</title>
+    <link rel="icon" type="image/png" href="apppic4.png">
+    <link rel="apple-touch-icon" href="apppic4.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Date Night home">
+          <span class="brand-mark" aria-hidden="true">💋</span>
+          <span>date <b>night</b></span>
+        </a>
+        <nav class="top-nav" aria-label="Main navigation">
+          <button class="nav-link active" data-view="home">Spin for a date</button>
+          <button class="nav-link" data-view="library">Date library</button>
+        </nav>
+        <span class="header-note"><span aria-hidden="true">🌙</span> Made for two</span>
+      </header>
+
+      <main>
+        <section class="view active" id="home-view" aria-labelledby="welcome-title">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow"><span class="sparkle">✦</span> A NIGHT IDEA FOR YOU TWO</p>
+              <h1 id="welcome-title">What should we<br class="mobile-break"> do tonight?</h1>
+              <p class="welcome-copy">One spin, one night. Pick an idea and make a memory together.</p>
+            </div>
+            <div class="name-stickers" aria-label="For Kayla and Aric">
+              <span class="home-avatar" id="home-avatar" aria-label="Selected mark">💋</span>
+              <span class="sticker sticker-peach">For Kayla <b>♡</b></span>
+              <span class="sticker sticker-lilac">and Aric <b>♡</b></span>
+            </div>
+          </div>
+          <div class="spin-layout">
+            <section class="wheel-card" aria-label="Random date spinner">
+              <div class="wheel-heading">
+                <span class="mini-label">TONIGHT'S WHEEL</span>
+                <div class="wheel-heading-actions">
+                  <button type="button" class="sound-toggle-button" id="wheel-sound-toggle" aria-pressed="true" aria-label="Mute wheel sound" title="Wheel sound on (click to mute)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path class="speaker-body" d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none"/>
+                      <path class="speaker-waves" d="M15.5 8.8a4.5 4.5 0 0 1 0 6.4M18.3 6.2a8 8 0 0 1 0 11.6"/>
+                      <g class="mute-mark" stroke="#dc4c4c" stroke-width="2.2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="5" y1="5" x2="19" y2="19"/>
+                      </g>
+                    </svg>
+                  </button>
+                  <span class="wheel-hint">Where will the night take us?</span>
+                </div>
+              </div>
+              <div class="wheel-wrap">
+                <span class="wheel-pointer" aria-hidden="true"></span>
+                <canvas id="wheel" width="520" height="520" role="img" aria-label="Wheel with date categories: at home, out, kitchen, heat, play, adventure, unwind, and escape."></canvas>
+                <div class="wheel-center" aria-hidden="true"><span>let's</span><b>date!</b><i>✦</i></div>
+              </div>
+              <button id="spin-button" class="spin-button"><span aria-hidden="true">✦</span> SPIN FOR A DATE <span aria-hidden="true">✦</span></button>
+              <p id="spin-status" class="spin-status" aria-live="polite">A fun surprise is just a spin away!</p>
+            </section>
+
+            <section class="idea-card" id="idea-card" aria-live="polite" aria-label="Your date idea">
+              <div class="celebration-layer" id="celebration-layer" aria-hidden="true"></div>
+              <div class="idea-empty" id="idea-empty">
+                <span class="empty-illustration" aria-hidden="true">🍷</span>
+                <span class="mini-label">YOUR NEXT DATE NIGHT</span>
+                <h2>Ready when<br>you are!</h2>
+                <p>Spin the wheel and we'll find a just-right date for your evening.</p>
+                <div class="doodle-row" aria-hidden="true"><span>✦</span><span>♥</span><span>✦</span></div>
+              </div>
+              <div class="idea-result hidden" id="idea-result">
+                <div class="result-topline">
+                  <span class="category-pill" id="result-category"></span>
+                  <button class="text-button" id="another-button" type="button">Try another ↗</button>
+                </div>
+                <div class="result-art" id="result-art" aria-hidden="true"></div>
+                <div class="activity-state-indicators" id="result-state-indicators" aria-label="Date status"></div>
+                <h2 id="result-title"></h2>
+                <p class="result-description" id="result-description"></p>
+                <div class="activity-meta">
+                  <span id="result-time"></span>
+                  <span id="result-age"></span>
+                  <span id="result-grownup"></span>
+                </div>
+                <button class="primary-button" id="open-result-button" type="button">Let's do this <span aria-hidden="true">→</span></button>
+              </div>
+            </section>
+          </div>
+          <section class="category-section">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow"><span class="sparkle">✦</span> PICK YOUR KIND OF NIGHT</p>
+                <h2>Or choose a kind of date</h2>
+              </div>
+              <button class="subtle-link" data-view="library">See all dates <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="category-grid" id="home-categories"></div>
+          </section>
+          <p class="grownup-note"><span aria-hidden="true">💋</span> Just the two of you. Every date is best enjoyed with phones put away.</p>
+        </section>
+
+        <section class="view library-view" id="library-view" aria-labelledby="library-title">
+          <div class="library-hero">
+            <div>
+              <p class="eyebrow"><span class="sparkle">✦</span> YOUR DATE BOX</p>
+              <h1 id="library-title">Find your next<br class="mobile-break"> favorite night.</h1>
+              <p class="welcome-copy">Browse by category or search for the perfect plan.</p>
+            </div>
+            <span class="library-doodle" aria-hidden="true">🍷</span>
+          </div>
+          <label class="search-box" for="activity-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="activity-search" type="search" placeholder="Try &quot;candles&quot;, &quot;massage&quot;, or &quot;wine&quot;…" autocomplete="off">
+            <kbd id="search-shortcut-hint">⌘ K</kbd>
+          </label>
+          <div class="filter-row" id="category-filters" aria-label="Filter dates by category"></div>
+          <label class="mobile-category-filter" for="mobile-category-filter">
+            <span class="mobile-category-label">Category</span>
+            <select class="mobile-category-select" id="mobile-category-filter" aria-label="Filter dates by category"></select>
+          </label>
+          <div class="quick-filter-row" id="quick-filters" aria-label="Quick date filters">
+            <button type="button" class="quick-filter-chip" data-quick-filter="not-done" aria-pressed="false">⏳ Not done yet</button>
+            <button type="button" class="quick-filter-chip" data-quick-filter="quick" aria-pressed="false">⚡ Quick (90 min or less)</button>
+            <button type="button" class="quick-filter-chip" data-quick-filter="no-supplies" aria-pressed="false">🙌 No supplies needed</button>
+            <button type="button" class="clear-filters-button hidden" id="clear-filters-button">Reset filters</button>
+          </div>
+          <div class="library-count" id="library-count" aria-live="polite"></div>
+          <p class="activity-state-key"><span class="favorite-badge" aria-hidden="true">♥</span> Favorite <span class="done-badge" aria-hidden="true">✓</span> Done before</p>
+          <div class="activity-grid" id="activity-grid"></div>
+          <div class="library-more hidden" id="library-more">
+            <button type="button" class="load-more-button" id="load-more-button">Show more dates</button>
+          </div>
+          <div class="no-results hidden" id="no-results">
+            <span aria-hidden="true">🕵️</span>
+            <h2>No dates found</h2>
+            <p>Try another search or choose a different category.</p>
+          </div>
+        </section>
+      </main>
+      <button class="settings-button" id="settings-button" type="button" aria-label="Settings" title="Settings">⚙️</button>
+      <footer class="footer"><span>date night <b>♥</b> <span aria-hidden="true">💋</span></span><span>Small moments make the sweetest memories.</span></footer>
+    </div>
+
+    <dialog class="activity-dialog" id="activity-dialog" aria-labelledby="dialog-title">
+      <button class="dialog-close" id="dialog-close" type="button" aria-label="Close date details">×</button>
+      <div class="dialog-content" id="dialog-content"></div>
+    </dialog>
+    <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+      <button class="dialog-close" id="settings-close" type="button" aria-label="Close settings">×</button>
+      <div class="settings-content">
+        <p class="eyebrow"><span class="sparkle">✦</span> MAKE IT YOURS</p>
+        <h2 id="settings-title">Date night settings</h2>
+        <p class="settings-intro">Choose any emoji as your mark, then customize which dates are available.</p>
+        <p class="settings-status" id="settings-status" aria-live="polite"></p>
+
+        <section class="settings-section emoji-section" aria-labelledby="avatar-heading">
+          <div class="settings-section-heading">
+            <div>
+              <h3 id="avatar-heading">Choose your mark</h3>
+              <p>Browse, search, or tap any emoji to preview it, then use it as your mark.</p>
+            </div>
+            <span class="current-avatar" id="current-avatar" aria-label="Current mark">💋</span>
+            <span class="emoji-count" id="emoji-count"></span>
+          </div>
+          <label class="emoji-search" for="emoji-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="emoji-search" type="search" placeholder="Search or paste an emoji…" autocomplete="off">
+          </label>
+          <div class="emoji-filters" id="emoji-filters" aria-label="Emoji groups"></div>
+          <div class="emoji-grid" id="emoji-grid" aria-label="Available emojis"></div>
+          <div class="emoji-selection">
+            <span class="emoji-preview" id="emoji-preview" aria-hidden="true">💋</span>
+            <span class="emoji-selection-label" id="emoji-selection-label">Choose an emoji</span>
+            <button type="button" class="copy-emoji-button" id="copy-emoji-button" disabled>Copy</button>
+            <button type="button" class="use-avatar-button" id="use-avatar-button" disabled>Use as your mark</button>
+          </div>
+        </section>
+
+        <section class="settings-section" aria-labelledby="wheel-effects-heading">
+          <div class="settings-section-heading">
+            <div>
+              <h3 id="wheel-effects-heading">Wheel sound, celebration &amp; spin filters</h3>
+              <p>Customize spin sounds, landing confetti, and which dates the wheel picks from.</p>
+            </div>
+          </div>
+          <div class="wheel-pref-list">
+            <label class="blocked-category">
+              <input type="checkbox" id="pref-wheel-sound" checked>
+              <span><b>🔊 Wheel sound effects</b><small>Soft ticks while spinning and a gentle chime when it lands</small></span>
+            </label>
+            <label class="blocked-category">
+              <input type="checkbox" id="pref-wheel-celebration" checked>
+              <span><b>🎉 Landing celebration</b><small>Festive confetti burst when a date is picked</small></span>
+            </label>
+            <label class="blocked-category">
+              <input type="checkbox" id="pref-wheel-skip-done">
+              <span><b>🆕 Skip "done before" dates</b><small>Only spin dates you haven't marked as done yet</small></span>
+            </label>
+            <label class="blocked-category">
+              <input type="checkbox" id="pref-wheel-no-supplies">
+              <span><b>🙌 No-supplies dates only</b><small>Spin only zero-prep dates that need nothing extra</small></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section" aria-labelledby="timer-heading">
+          <div class="settings-section-heading"><div><h3 id="timer-heading">Date timer chime</h3><p>Choose whether the timer plays a soft chime when time is up.</p></div></div>
+          <label class="blocked-category"><input type="checkbox" id="pref-timer-chime" checked><span><b>🔔 Timer chime</b><small>Play a gentle musical chime when the countdown ends</small></span></label>
+        </section>
+
+        <section class="settings-section" aria-labelledby="activity-controls-heading">
+          <div class="settings-section-heading">
+            <div>
+              <h3 id="activity-controls-heading">Dates to avoid</h3>
+              <p>Block a whole category or hide specific dates when you don't have what you need.</p>
+            </div>
+          </div>
+          <div class="blocked-categories" id="blocked-categories" aria-label="Categories to block"></div>
+          <label class="block-activity-search" for="block-activity-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="block-activity-search" type="search" placeholder="Find a date or need, like &quot;candles&quot;…" autocomplete="off">
+          </label>
+          <label class="block-activity-category-label" for="block-activity-category">Limit search to a category</label>
+          <select class="block-activity-category" id="block-activity-category">
+            <option value="all">All categories</option>
+          </select>
+          <p class="blocked-activity-hint" id="blocked-activity-hint">Choose a category or type at least 2 letters to find dates.</p>
+          <div class="blocked-activity-results" id="blocked-activity-results" aria-live="polite"></div>
+        </section>
+
+      </div>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
+</html>

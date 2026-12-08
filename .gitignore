@@ -1,0 +1,12 @@
+# Dev artifacts
+.continue/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
