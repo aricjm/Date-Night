@@ -177,20 +177,22 @@
             <h3 id="movie-genre-heading">1. Movie type</h3>
             <div class="movie-wheel-wrap"><span class="wheel-pointer" aria-hidden="true"></span><canvas id="movie-genre-wheel" width="320" height="320" aria-label="Movie genre wheel"></canvas><div class="wheel-center movie-wheel-center" aria-hidden="true"><span>movie</span><b>type</b></div></div>
             <p class="movie-wheel-result" id="movie-genre-result" aria-live="polite">Spin to pick a genre</p>
+            <button type="button" class="movie-wheel-spin" data-movie-wheel="genre">SPIN GENRE</button>
           </section>
           <section class="movie-wheel-card" aria-labelledby="movie-service-heading">
             <h3 id="movie-service-heading">2. Streaming service</h3>
             <div class="movie-wheel-wrap"><span class="wheel-pointer" aria-hidden="true"></span><canvas id="movie-service-wheel" width="320" height="320" aria-label="Streaming service wheel"></canvas><div class="wheel-center movie-wheel-center" aria-hidden="true"><span>where</span><b>to watch</b></div></div>
             <p class="movie-wheel-result" id="movie-service-result" aria-live="polite">Choose services in Settings</p>
+            <button type="button" class="movie-wheel-spin" data-movie-wheel="service">SPIN SERVICE</button>
           </section>
           <section class="movie-wheel-card" aria-labelledby="movie-picker-heading">
             <h3 id="movie-picker-heading">3. Who picks?</h3>
             <div class="movie-wheel-wrap"><span class="wheel-pointer" aria-hidden="true"></span><canvas id="movie-picker-wheel" width="320" height="320" aria-label="Fair 50/50 wheel: He picks or She picks"></canvas><div class="wheel-center movie-wheel-center" aria-hidden="true"><span>who</span><b>picks?</b></div></div>
             <p class="movie-wheel-result" id="movie-picker-result" aria-live="polite">An even 50/50 chance</p>
+            <button type="button" class="movie-wheel-spin" data-movie-wheel="picker">SPIN WHO PICKS</button>
           </section>
         </div>
-        <button type="button" class="spin-button movie-spin-button" id="movie-spin-button">SPIN ALL THREE</button>
-        <p class="movie-settings-hint">Update your streaming services in Settings before spinning.</p>
+        <p class="movie-settings-hint">Spin each wheel separately. Update your streaming services in Settings.</p>
       </div>
     </dialog>
     <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">

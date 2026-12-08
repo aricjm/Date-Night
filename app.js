@@ -1791,12 +1791,12 @@ function renderStreamingServices() {
   container.innerHTML = streamingServices.map(service =>
     `<label class="blocked-category"><input type="checkbox" data-streaming-service="${service}" ${selectedStreamingServices.includes(service) ? "checked" : ""}><span><b>${service}</b><small>${selectedStreamingServices.includes(service) ? "Included in the Movie Night wheel" : "Not selected"}</small></span></label>`
   ).join("");
-  updateMovieSpinButton();
+  updateMovieWheelButtons();
 }
-function updateMovieSpinButton() {
-  const button = document.getElementById("movie-spin-button");
-  if (!button) return;
-  button.disabled = movieSpinning || selectedStreamingServices.length === 0;
+function updateMovieWheelButtons() {
+  document.querySelectorAll("[data-movie-wheel]").forEach(button => {
+    button.disabled = movieSpinning || (button.dataset.movieWheel === "service" && selectedStreamingServices.length === 0);
+  });
   if (!selectedStreamingServices.length) {
     document.getElementById("movie-service-result").textContent = "Select at least one service in Settings";
   }
@@ -1806,34 +1806,28 @@ function showMovieNight() {
   document.getElementById("movie-genre-result").textContent = "Spin to pick a genre";
   document.getElementById("movie-service-result").textContent = selectedStreamingServices.length ? "Spin to pick a service you have" : "Select at least one service in Settings";
   document.getElementById("movie-picker-result").textContent = "An even 50/50 chance";
-  updateMovieSpinButton();
+  updateMovieWheelButtons();
   const dialog = document.getElementById("movie-dialog");
   if (!dialog.open) dialog.showModal();
 }
 let movieSpinning = false;
-function spinMovieWheels() {
-  if (movieSpinning || !selectedStreamingServices.length) return;
+function spinMovieWheel(key) {
+  if (movieSpinning || (key === "service" && !selectedStreamingServices.length)) return;
+  const entries = key === "service" ? selectedStreamingServices : movieWheelEntries[key];
+  if (!entries) return;
   movieSpinning = true;
-  updateMovieSpinButton();
-  const choices = [
-    { key: "genre", entries: movieWheelEntries.genre, resultId: "movie-genre-result" },
-    { key: "service", entries: selectedStreamingServices, resultId: "movie-service-result" },
-    { key: "picker", entries: movieWheelEntries.picker, resultId: "movie-picker-result" }
-  ];
-  const picks = choices.map(choice => {
-    const index = Math.floor(Math.random() * choice.entries.length);
-    const sliceDegrees = 360 / choice.entries.length;
-    const targetDegrees = 360 - (index + .5) * sliceDegrees;
-    const currentDegrees = ((movieWheelRotations[choice.key] % 360) + 360) % 360;
-    movieWheelRotations[choice.key] += 360 * 5 + ((targetDegrees - currentDegrees + 360) % 360);
-    document.getElementById(`movie-${choice.key}-wheel`).style.transform = `rotate(${movieWheelRotations[choice.key]}deg)`;
-    return { resultId: choice.resultId, value: choice.entries[index] };
-  });
+  updateMovieWheelButtons();
+  const index = Math.floor(Math.random() * entries.length);
+  const sliceDegrees = 360 / entries.length;
+  const targetDegrees = 360 - (index + .5) * sliceDegrees;
+  const currentDegrees = ((movieWheelRotations[key] % 360) + 360) % 360;
+  movieWheelRotations[key] += 360 * 5 + ((targetDegrees - currentDegrees + 360) % 360);
+  document.getElementById(`movie-${key}-wheel`).style.transform = `rotate(${movieWheelRotations[key]}deg)`;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.setTimeout(() => {
-    picks.forEach(pick => { document.getElementById(pick.resultId).textContent = pick.value; });
+    document.getElementById(`movie-${key}-result`).textContent = entries[index];
     movieSpinning = false;
-    updateMovieSpinButton();
+    updateMovieWheelButtons();
   }, reducedMotion ? 60 : 2900);
 }
 function saveStreamingServices() {
@@ -2101,7 +2095,10 @@ document.getElementById("naughty-close").addEventListener("click", () => documen
 document.getElementById("naughty-dialog").addEventListener("click", event => {
   if (event.target === event.currentTarget && !naughtySpinning) event.currentTarget.close();
 });
-document.getElementById("movie-spin-button").addEventListener("click", spinMovieWheels);
+document.querySelector(".movie-wheels").addEventListener("click", event => {
+  const button = event.target.closest("[data-movie-wheel]");
+  if (button) spinMovieWheel(button.dataset.movieWheel);
+});
 document.getElementById("movie-close").addEventListener("click", () => {
   if (!movieSpinning) document.getElementById("movie-dialog").close();
 });
