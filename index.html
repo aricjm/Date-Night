@@ -102,6 +102,32 @@
             </div>
             <div class="category-grid" id="home-categories"></div>
           </section>
+          <section class="helper-section" aria-labelledby="helper-heading">
+            <div class="section-heading helper-section-heading">
+              <div>
+                <p class="eyebrow"><span class="sparkle">✦</span> A LITTLE MORE GUIDANCE</p>
+                <h2 id="helper-heading">Partially know, but need help?</h2>
+                <p>Pick a helper and let a few spins fill in the details.</p>
+              </div>
+            </div>
+            <div class="helper-grid">
+              <button type="button" class="helper-card helper-movie" data-helper-wheel="movie">
+                <span class="helper-emoji" aria-hidden="true">🎬</span>
+                <span><strong>Movie Selector Wheels</strong><small>Choose a genre, streaming service, and who picks.</small></span>
+                <span class="helper-arrow" aria-hidden="true">→</span>
+              </button>
+              <button type="button" class="helper-card helper-dinner" data-helper-wheel="dinner">
+                <span class="helper-emoji" aria-hidden="true">🍽️</span>
+                <span><strong>Dinner Selector Wheels</strong><small>Pick a cuisine, dining style, and restaurant idea.</small></span>
+                <span class="helper-arrow" aria-hidden="true">→</span>
+              </button>
+              <button type="button" class="helper-card helper-naughty" data-helper-wheel="naughty">
+                <span class="helper-emoji" aria-hidden="true">😈</span>
+                <span><strong>Naughty Helper Wheel</strong><small>A playful, optional idea for consenting adults.</small></span>
+                <span class="helper-arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </section>
           <p class="grownup-note"><span aria-hidden="true">💋</span> Just the two of you. Every date is best enjoyed with phones put away.</p>
         </section>
 
@@ -193,6 +219,35 @@
           </section>
         </div>
         <p class="movie-settings-hint">Spin each wheel separately. Update your streaming services in Settings.</p>
+      </div>
+    </dialog>
+    <dialog class="dinner-dialog" id="dinner-dialog" aria-labelledby="dinner-title">
+      <button class="dialog-close" id="dinner-close" type="button" aria-label="Close dinner selector">×</button>
+      <div class="movie-content dinner-content">
+        <span class="mini-label">THREE SPINS, ONE DINNER PLAN</span>
+        <h2 id="dinner-title">Dinner Selector</h2>
+        <p class="movie-intro">Choose a cuisine, decide how you want to dine, then spin for a restaurant idea.</p>
+        <div class="movie-wheels dinner-wheels">
+          <section class="movie-wheel-card dinner-wheel-card" aria-labelledby="dinner-cuisine-heading">
+            <h3 id="dinner-cuisine-heading">1. Cuisine</h3>
+            <div class="movie-wheel-wrap"><span class="wheel-pointer" aria-hidden="true"></span><canvas id="dinner-cuisine-wheel" width="320" height="320" aria-label="Cuisine selector wheel"></canvas><div class="wheel-center movie-wheel-center" aria-hidden="true"><span>pick</span><b>cuisine</b></div></div>
+            <p class="movie-wheel-result" id="dinner-cuisine-result" aria-live="polite">Spin to pick a cuisine</p>
+            <button type="button" class="movie-wheel-spin" data-dinner-wheel="cuisine">SPIN CUISINE</button>
+          </section>
+          <section class="movie-wheel-card dinner-wheel-card" aria-labelledby="dinner-style-heading">
+            <h3 id="dinner-style-heading">2. Dining style</h3>
+            <div class="movie-wheel-wrap"><span class="wheel-pointer" aria-hidden="true"></span><canvas id="dinner-style-wheel" width="320" height="320" aria-label="Fast food or sit-down dining selector wheel"></canvas><div class="wheel-center movie-wheel-center" aria-hidden="true"><span>how</span><b>to dine</b></div></div>
+            <p class="movie-wheel-result" id="dinner-style-result" aria-live="polite">Spin for fast food or sit-down</p>
+            <button type="button" class="movie-wheel-spin" data-dinner-wheel="style">SPIN DINING STYLE</button>
+          </section>
+          <section class="movie-wheel-card dinner-wheel-card" aria-labelledby="dinner-restaurant-heading">
+            <h3 id="dinner-restaurant-heading">3. Restaurant idea</h3>
+            <div class="movie-wheel-wrap"><span class="wheel-pointer" aria-hidden="true"></span><canvas id="dinner-restaurant-wheel" width="320" height="320" aria-label="Restaurant idea selector wheel"></canvas><div class="wheel-center movie-wheel-center" aria-hidden="true"><span>find</span><b>a spot</b></div></div>
+            <p class="movie-wheel-result" id="dinner-restaurant-result" aria-live="polite">Spin cuisine and dining style first</p>
+            <button type="button" class="movie-wheel-spin" data-dinner-wheel="restaurant" disabled>SPIN RESTAURANT IDEA</button>
+          </section>
+        </div>
+        <p class="movie-settings-hint">Restaurant results are venue ideas, not local listings. Search nearby for a spot that fits.</p>
       </div>
     </dialog>
     <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">

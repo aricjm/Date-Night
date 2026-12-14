@@ -24,6 +24,8 @@ const naughtyCategories = [
 
 const movieGenres = ["Comedy", "Action", "Romance", "Thriller", "Horror", "Adventure", "Sci-Fi", "Fantasy", "Mystery", "Animation", "Drama", "Documentary"];
 const streamingServices = ["Netflix", "Prime Video", "Max", "Disney+", "Hulu", "Peacock", "Paramount+", "Apple TV+", "YouTube", "Crunchyroll"];
+const dinnerCuisines = ["Italian", "Mexican", "Japanese", "Chinese", "Thai", "Indian", "Mediterranean", "American", "BBQ", "Seafood"];
+const dinnerStyles = ["Fast food", "Sit-down"];
 let selectedStreamingServices = [...streamingServices];
 const movieWheelColors = ["#564879", "#3f5b78", "#9a4661", "#8b552f", "#496452", "#76505f", "#496b76", "#8a7040", "#47516f", "#704b82", "#76503b", "#3e665b"];
 
@@ -1810,6 +1812,74 @@ function showMovieNight() {
   const dialog = document.getElementById("movie-dialog");
   if (!dialog.open) dialog.showModal();
 }
+const dinnerWheelRotations = { cuisine: 0, style: 0, restaurant: 0 };
+const dinnerSelections = { cuisine: null, style: null };
+let dinnerSpinning = false;
+
+function getDinnerRestaurantIdeas() {
+  if (!dinnerSelections.cuisine || !dinnerSelections.style) return [];
+  const cuisine = dinnerSelections.cuisine;
+  return dinnerSelections.style === "Fast food"
+    ? [`${cuisine} food truck`, `Quick-service ${cuisine} spot`, `${cuisine} takeout counter`, `Casual ${cuisine} café`]
+    : [`Cozy ${cuisine} bistro`, `Family-run ${cuisine} restaurant`, `Neighborhood ${cuisine} dining room`, `${cuisine} supper club`];
+}
+
+function updateDinnerWheelButtons() {
+  document.querySelectorAll("[data-dinner-wheel]").forEach(button => {
+    button.disabled = dinnerSpinning || (button.dataset.dinnerWheel === "restaurant" && !getDinnerRestaurantIdeas().length);
+  });
+}
+
+function drawDinnerWheel(key) {
+  const entries = key === "cuisine" ? dinnerCuisines : key === "style" ? dinnerStyles : getDinnerRestaurantIdeas();
+  drawMovieWheel(`dinner-${key}-wheel`, entries.length ? entries : ["Pick cuisine & style"]);
+}
+
+function showDinnerSelector() {
+  dinnerSelections.cuisine = null;
+  dinnerSelections.style = null;
+  drawDinnerWheel("cuisine");
+  drawDinnerWheel("style");
+  drawDinnerWheel("restaurant");
+  document.getElementById("dinner-cuisine-result").textContent = "Spin to pick a cuisine";
+  document.getElementById("dinner-style-result").textContent = "Spin for fast food or sit-down";
+  document.getElementById("dinner-restaurant-result").textContent = "Spin cuisine and dining style first";
+  updateDinnerWheelButtons();
+  const dialog = document.getElementById("dinner-dialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+function spinDinnerWheel(key) {
+  if (dinnerSpinning || (key === "restaurant" && !getDinnerRestaurantIdeas().length)) return;
+  const entries = key === "cuisine" ? dinnerCuisines : key === "style" ? dinnerStyles : getDinnerRestaurantIdeas();
+  if (!entries.length) return;
+  dinnerSpinning = true;
+  updateDinnerWheelButtons();
+  const index = Math.floor(Math.random() * entries.length);
+  const sliceDegrees = 360 / entries.length;
+  const targetDegrees = 360 - (index + .5) * sliceDegrees;
+  const currentDegrees = ((dinnerWheelRotations[key] % 360) + 360) % 360;
+  dinnerWheelRotations[key] += 360 * 5 + ((targetDegrees - currentDegrees + 360) % 360);
+  document.getElementById(`dinner-${key}-wheel`).style.transform = `rotate(${dinnerWheelRotations[key]}deg)`;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.setTimeout(() => {
+    const result = document.getElementById(`dinner-${key}-result`);
+    result.textContent = entries[index];
+    if (key === "cuisine" || key === "style") {
+      dinnerSelections[key] = entries[index];
+      dinnerSelections.restaurant = null;
+      dinnerWheelRotations.restaurant = 0;
+      document.getElementById("dinner-restaurant-wheel").style.transform = "rotate(0deg)";
+      drawDinnerWheel("restaurant");
+      document.getElementById("dinner-restaurant-result").textContent = getDinnerRestaurantIdeas().length
+        ? "Spin for a restaurant idea"
+        : "Spin cuisine and dining style first";
+    }
+    dinnerSpinning = false;
+    updateDinnerWheelButtons();
+  }, reducedMotion ? 60 : 2900);
+}
+
 let movieSpinning = false;
 function spinMovieWheel(key) {
   if (movieSpinning || (key === "service" && !selectedStreamingServices.length)) return;
@@ -2095,15 +2165,32 @@ document.getElementById("naughty-close").addEventListener("click", () => documen
 document.getElementById("naughty-dialog").addEventListener("click", event => {
   if (event.target === event.currentTarget && !naughtySpinning) event.currentTarget.close();
 });
+document.querySelector(".helper-grid").addEventListener("click", event => {
+  const button = event.target.closest("[data-helper-wheel]");
+  if (!button) return;
+  if (button.dataset.helperWheel === "movie") showMovieNight();
+  else if (button.dataset.helperWheel === "dinner") showDinnerSelector();
+  else if (button.dataset.helperWheel === "naughty") showNaughtyWheel();
+});
 document.querySelector(".movie-wheels").addEventListener("click", event => {
   const button = event.target.closest("[data-movie-wheel]");
   if (button) spinMovieWheel(button.dataset.movieWheel);
+});
+document.querySelector(".dinner-wheels").addEventListener("click", event => {
+  const button = event.target.closest("[data-dinner-wheel]");
+  if (button) spinDinnerWheel(button.dataset.dinnerWheel);
 });
 document.getElementById("movie-close").addEventListener("click", () => {
   if (!movieSpinning) document.getElementById("movie-dialog").close();
 });
 document.getElementById("movie-dialog").addEventListener("click", event => {
   if (event.target === event.currentTarget && !movieSpinning) event.currentTarget.close();
+});
+document.getElementById("dinner-close").addEventListener("click", () => {
+  if (!dinnerSpinning) document.getElementById("dinner-dialog").close();
+});
+document.getElementById("dinner-dialog").addEventListener("click", event => {
+  if (event.target === event.currentTarget && !dinnerSpinning) event.currentTarget.close();
 });
 const settingsDialog = document.getElementById("settings-dialog");
 document.getElementById("settings-button").addEventListener("click", () => settingsDialog.showModal());
