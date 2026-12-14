@@ -23,9 +23,23 @@ const naughtyCategories = [
 ];
 
 const movieGenres = ["Comedy", "Action", "Romance", "Thriller", "Horror", "Adventure", "Sci-Fi", "Fantasy", "Mystery", "Animation", "Drama", "Documentary"];
+const movieGenreEmojis = { Comedy: "😂", Action: "💥", Romance: "💖", Thriller: "😱", Horror: "👻", Adventure: "🧭", "Sci-Fi": "🚀", Fantasy: "🧙", Mystery: "🔎", Animation: "🎨", Drama: "🎭", Documentary: "🎥" };
 const streamingServices = ["Netflix", "Prime Video", "Max", "Disney+", "Hulu", "Peacock", "Paramount+", "Apple TV+", "YouTube", "Crunchyroll"];
+const streamingServiceMarks = {
+  Netflix: { mark: "N", color: "#e50914", text: "#fff" },
+  "Prime Video": { mark: "prime", color: "#0878c9", text: "#fff" },
+  Max: { mark: "max", color: "#5429a8", text: "#fff" },
+  "Disney+": { mark: "D+", color: "#092b70", text: "#8dd8ff" },
+  Hulu: { mark: "hulu", color: "#102c25", text: "#3ce783" },
+  Peacock: { mark: "P", color: "#202020", text: "#fff" },
+  "Paramount+": { mark: "P+", color: "#07509c", text: "#fff" },
+  "Apple TV+": { mark: "tv+", color: "#252525", text: "#fff" },
+  YouTube: { mark: "▶", color: "#f00", text: "#fff" },
+  Crunchyroll: { mark: "CR", color: "#e87900", text: "#fff" }
+};
 const dinnerCuisines = ["Italian", "Mexican", "Japanese", "Chinese", "Thai", "Indian", "Mediterranean", "American", "BBQ", "Seafood"];
 const dinnerStyles = ["Fast food", "Sit-down"];
+let selectedMovieGenres = [...movieGenres];
 let selectedStreamingServices = [...streamingServices];
 const movieWheelColors = ["#564879", "#3f5b78", "#9a4661", "#8b552f", "#496452", "#76505f", "#496b76", "#8a7040", "#47516f", "#704b82", "#76503b", "#3e665b"];
 
@@ -1066,6 +1080,16 @@ function initializeSettings() {
   } catch (error) {
     console.error("Could not load saved streaming services.", error);
   }
+  try {
+    const savedGenres = localStorage.getItem("afterDarkMovieGenres");
+    if (savedGenres !== null) {
+      const parsedGenres = JSON.parse(savedGenres);
+      if (!Array.isArray(parsedGenres)) throw new Error("Saved movie genres have an invalid format.");
+      selectedMovieGenres = [...new Set(parsedGenres.filter(genre => movieGenres.includes(genre)))];
+    }
+  } catch (error) {
+    console.error("Could not load saved movie genres.", error);
+  }
   selectedEmoji = selectedAvatar;
   syncWheelPrefControls();
   updateAvatarDisplay();
@@ -1753,6 +1777,8 @@ function drawMovieWheel(canvasId, entries) {
   const center = size / 2;
   const radius = center - 8;
   const slice = (Math.PI * 2) / entries.length;
+  const isGenreWheel = canvasId === "movie-genre-wheel";
+  const isServiceWheel = canvasId === "movie-service-wheel";
   ctx.clearRect(0, 0, size, size);
   entries.forEach((entry, index) => {
     const start = -Math.PI / 2 + index * slice;
@@ -1761,7 +1787,8 @@ function drawMovieWheel(canvasId, entries) {
     ctx.moveTo(center, center);
     ctx.arc(center, center, radius, start, start + slice);
     ctx.closePath();
-    ctx.fillStyle = movieWheelColors[index % movieWheelColors.length];
+    const serviceMark = isServiceWheel ? streamingServiceMarks[entry] : null;
+    ctx.fillStyle = serviceMark?.color || movieWheelColors[index % movieWheelColors.length];
     ctx.fill();
     ctx.strokeStyle = "#fffdf9";
     ctx.lineWidth = 2;
@@ -1769,11 +1796,24 @@ function drawMovieWheel(canvasId, entries) {
     ctx.save();
     ctx.translate(center + Math.cos(middle) * radius * .67, center + Math.sin(middle) * radius * .67);
     ctx.rotate(middle + Math.PI / 2);
-    ctx.fillStyle = "#fffdf9";
+    ctx.fillStyle = serviceMark?.text || "#fffdf9";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = `700 ${entries.length > 8 ? 10 : entries.length > 5 ? 11 : 13}px 'Outfit', 'Segoe UI', sans-serif`;
-    ctx.fillText(entry, 0, 0, size * .31);
+    if (isGenreWheel) {
+      if (movieGenreEmojis[entry]) {
+        ctx.font = "34px 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif";
+        ctx.fillText(movieGenreEmojis[entry], 0, 0, size * .3);
+      } else {
+        ctx.font = "700 11px 'Segoe UI', sans-serif";
+        ctx.fillText(entry, 0, 0, size * .3);
+      }
+    } else if (serviceMark) {
+      ctx.font = `800 ${serviceMark.mark.length > 3 ? 12 : serviceMark.mark.length > 2 ? 15 : 20}px 'Segoe UI', sans-serif`;
+      ctx.fillText(serviceMark.mark, 0, 0, size * .31);
+    } else {
+      ctx.font = `700 ${entries.length > 8 ? 10 : entries.length > 5 ? 11 : 13}px 'Outfit', 'Segoe UI', sans-serif`;
+      ctx.fillText(entry, 0, 0, size * .31);
+    }
     ctx.restore();
   });
   ctx.beginPath();
@@ -1783,9 +1823,55 @@ function drawMovieWheel(canvasId, entries) {
   ctx.stroke();
 }
 function drawMovieWheels() {
-  drawMovieWheel("movie-genre-wheel", movieWheelEntries.genre);
+  drawMovieWheel("movie-genre-wheel", selectedMovieGenres.length ? selectedMovieGenres : ["No movie types selected"]);
   drawMovieWheel("movie-service-wheel", selectedStreamingServices.length ? selectedStreamingServices : ["Choose services in Settings"]);
   drawMovieWheel("movie-picker-wheel", movieWheelEntries.picker);
+  renderMovieWheelKeys();
+}
+function renderMovieWheelKeys() {
+  const genreKey = document.getElementById("movie-genre-key");
+  const serviceKey = document.getElementById("movie-service-key");
+  if (genreKey) {
+    genreKey.innerHTML = movieGenres.map(genre =>
+      `<button type="button" class="movie-key-item movie-key-toggle ${selectedMovieGenres.includes(genre) ? "selected" : ""}" data-movie-genre="${genre}" aria-pressed="${selectedMovieGenres.includes(genre)}" aria-label="${selectedMovieGenres.includes(genre) ? "Remove" : "Add"} ${genre} ${selectedMovieGenres.includes(genre) ? "from" : "to"} the movie type wheel"><span class="genre-key-emoji" aria-hidden="true">${movieGenreEmojis[genre]}</span><span>${genre}</span></button>`
+    ).join("");
+  }
+  if (serviceKey) {
+    serviceKey.innerHTML = streamingServices.map(service => {
+      const { mark, color, text } = streamingServiceMarks[service];
+      const isSelected = selectedStreamingServices.includes(service);
+      return `<button type="button" class="movie-key-item movie-key-toggle ${isSelected ? "selected" : ""}" data-movie-service="${service}" aria-pressed="${isSelected}" aria-label="${isSelected ? "Remove" : "Add"} ${service} ${isSelected ? "from" : "to"} the streaming service wheel"><span class="service-key-mark" style="--service-color:${color};--service-text:${text}" aria-hidden="true">${mark}</span><span>${service}</span></button>`;
+    }).join("");
+  }
+  updateMovieWheelButtons();
+}
+function saveMovieGenres() {
+  try {
+    localStorage.setItem("afterDarkMovieGenres", JSON.stringify(selectedMovieGenres));
+  } catch (error) {
+    console.error("Could not save selected movie genres.", error);
+  }
+  drawMovieWheels();
+}
+function toggleMovieGenre(genre) {
+  if (!movieGenres.includes(genre)) return;
+  selectedMovieGenres = selectedMovieGenres.includes(genre)
+    ? selectedMovieGenres.filter(item => item !== genre)
+    : [...selectedMovieGenres, genre];
+  document.getElementById("movie-genre-result").textContent = selectedMovieGenres.length
+    ? "Spin to pick a genre"
+    : "Select at least one movie type below";
+  saveMovieGenres();
+}
+function toggleMovieService(service) {
+  if (!streamingServices.includes(service)) return;
+  selectedStreamingServices = selectedStreamingServices.includes(service)
+    ? selectedStreamingServices.filter(item => item !== service)
+    : [...selectedStreamingServices, service];
+  document.getElementById("movie-service-result").textContent = selectedStreamingServices.length
+    ? "Spin to pick a service you have"
+    : "Select at least one streaming service below";
+  saveStreamingServices();
 }
 function renderStreamingServices() {
   const container = document.getElementById("streaming-services");
@@ -1797,16 +1883,34 @@ function renderStreamingServices() {
 }
 function updateMovieWheelButtons() {
   document.querySelectorAll("[data-movie-wheel]").forEach(button => {
-    button.disabled = movieSpinning || (button.dataset.movieWheel === "service" && selectedStreamingServices.length === 0);
+    button.disabled = movieSpinning
+      || (button.dataset.movieWheel === "service" && selectedStreamingServices.length === 0)
+      || (button.dataset.movieWheel === "genre" && selectedMovieGenres.length === 0);
   });
+  document.querySelectorAll("[data-movie-genre]").forEach(button => {
+    const selected = selectedMovieGenres.includes(button.dataset.movieGenre);
+    button.disabled = movieSpinning;
+    button.setAttribute("aria-pressed", String(selected));
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-label", `${selected ? "Remove" : "Add"} ${button.dataset.movieGenre} ${selected ? "from" : "to"} the movie type wheel`);
+  });
+  document.querySelectorAll("[data-movie-service]").forEach(button => {
+    const selected = selectedStreamingServices.includes(button.dataset.movieService);
+    button.disabled = movieSpinning;
+    button.setAttribute("aria-pressed", String(selected));
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-label", `${selected ? "Remove" : "Add"} ${button.dataset.movieService} ${selected ? "from" : "to"} the streaming service wheel`);
+  });
+  const genreResult = document.getElementById("movie-genre-result");
+  if (!selectedMovieGenres.length) genreResult.textContent = "Select at least one movie type below";
   if (!selectedStreamingServices.length) {
-    document.getElementById("movie-service-result").textContent = "Select at least one service in Settings";
+    document.getElementById("movie-service-result").textContent = "Select at least one streaming service below";
   }
 }
 function showMovieNight() {
   drawMovieWheels();
-  document.getElementById("movie-genre-result").textContent = "Spin to pick a genre";
-  document.getElementById("movie-service-result").textContent = selectedStreamingServices.length ? "Spin to pick a service you have" : "Select at least one service in Settings";
+  document.getElementById("movie-genre-result").textContent = selectedMovieGenres.length ? "Spin to pick a genre" : "Select at least one movie type below";
+  document.getElementById("movie-service-result").textContent = selectedStreamingServices.length ? "Spin to pick a service you have" : "Select at least one streaming service below";
   document.getElementById("movie-picker-result").textContent = "An even 50/50 chance";
   updateMovieWheelButtons();
   const dialog = document.getElementById("movie-dialog");
@@ -1882,8 +1986,8 @@ function spinDinnerWheel(key) {
 
 let movieSpinning = false;
 function spinMovieWheel(key) {
-  if (movieSpinning || (key === "service" && !selectedStreamingServices.length)) return;
-  const entries = key === "service" ? selectedStreamingServices : movieWheelEntries[key];
+  if (movieSpinning || (key === "service" && !selectedStreamingServices.length) || (key === "genre" && !selectedMovieGenres.length)) return;
+  const entries = key === "service" ? selectedStreamingServices : key === "genre" ? selectedMovieGenres : movieWheelEntries[key];
   if (!entries) return;
   movieSpinning = true;
   updateMovieWheelButtons();
@@ -1911,6 +2015,15 @@ function saveStreamingServices() {
   renderStreamingServices();
   drawMovieWheels();
 }
+
+document.getElementById("movie-genre-key").addEventListener("click", event => {
+  const button = event.target.closest("[data-movie-genre]");
+  if (button) toggleMovieGenre(button.dataset.movieGenre);
+});
+document.getElementById("movie-service-key").addEventListener("click", event => {
+  const button = event.target.closest("[data-movie-service]");
+  if (button) toggleMovieService(button.dataset.movieService);
+});
 
 function spinWheel() {
   if (spinning) return;
